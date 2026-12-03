@@ -11,6 +11,8 @@ struct AnalysisResult {
     var treble: Float = 0
     var beatPulse: Float = 0
     var phase: Double = 0
+    var snarePulse: Float = 0
+    var melody: Float = 0
 
     static let empty = AnalysisResult(
         spectrumBands: Array(repeating: 0, count: 28),

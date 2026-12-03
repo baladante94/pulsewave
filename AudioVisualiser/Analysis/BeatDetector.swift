@@ -10,7 +10,7 @@ final class BeatDetector {
     private let minimumFlux: Float
     private var lastBeatTime: TimeInterval = -.infinity
 
-    init(historySize: Int = 60, k: Float = 1.3, refractoryPeriod: TimeInterval = 0.2, minimumFlux: Float = 0.25) {
+    init(historySize: Int = 60, k: Float = 1.45, refractoryPeriod: TimeInterval = 0.24, minimumFlux: Float = 0.25) {
         self.historySize = historySize
         self.k = k
         self.refractoryPeriod = refractoryPeriod

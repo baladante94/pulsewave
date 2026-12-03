@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-03
+- New Multiverse Jump style (default): a GPU shader journey through five worlds (Hyperspace, Mirror Dimension, Liquid Cosmos, Sorcerer's Gate, Shattered Reality) joined by portal jumps
+- Kick drum and bass drive zoom punches, shake, spin and shockwaves
+- Snares and claps fire forked lightning, embers and slice glitches
+- Vocals and melody bloom as rippling ribbons of light
+- Mouse pointer hides in full screen after 2 seconds without movement
+- Fixed the app not opening when Music or a permission prompt was slow to answer
+
 ## 1.1.0 - 2026-11-24
 - New Trippy Tunnel style (default): mirrored kaleidoscope rings, spinning spokes, bass orb and beat flashes
 - Proper music sync: dB-scaled spectrum with auto-gain, so bars use the full range on quiet and loud tracks

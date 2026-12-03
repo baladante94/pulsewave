@@ -20,9 +20,9 @@ final class NowPlayingManager: ObservableObject {
 
     private var refreshTimer: Timer?
 
-    private static let musicBundleID = "com.apple.Music"
-    private static let spotifyBundleID = "com.spotify.client"
-    private static let browsers: [(name: String, bundleID: String, script: String)] = [
+    private nonisolated static let musicBundleID = "com.apple.Music"
+    private nonisolated static let spotifyBundleID = "com.spotify.client"
+    private nonisolated static let browsers: [(name: String, bundleID: String, script: String)] = [
         ("Safari", "com.apple.Safari", "get name of current tab of front window"),
         ("Google Chrome", "com.google.Chrome", "get title of active tab of front window"),
         ("Microsoft Edge", "com.microsoft.edgemac", "get title of active tab of front window")
@@ -35,38 +35,49 @@ final class NowPlayingManager: ObservableObject {
         }
     }
 
+    // AppleScript blocks until the target app (or a pending permission prompt) answers,
+    // so it only ever runs on this queue, never on the main thread.
+    private static let scriptQueue = DispatchQueue(label: "nowplaying.applescript", qos: .utility)
+    private var isRefreshing = false
+
+    private struct Track: Sendable {
+        var title: String?
+        var artist: String?
+        var isPlaying = false
+    }
+
     func refresh() {
-        if isRunning(Self.musicBundleID),
-           let state = runAppleScript("tell application \"Music\" to get player state as string"),
-           state == "playing" || state == "paused",
-           let name = runAppleScript("tell application \"Music\" to get name of current track"), !name.isEmpty {
-            title = name
-            artist = runAppleScript("tell application \"Music\" to get artist of current track")
-            isPlaying = state == "playing"
-            return
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        let running = runningBundleIDs()
+        Self.scriptQueue.async {
+            let track = Self.readTrack(running: running)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.isRefreshing = false
+                self.title = track.title
+                self.artist = track.artist
+                self.isPlaying = track.isPlaying
+            }
+        }
+    }
+
+    private nonisolated static func readTrack(running: Set<String>) -> Track {
+        for (bundleID, app) in [(musicBundleID, "Music"), (spotifyBundleID, "Spotify")] where running.contains(bundleID) {
+            guard let state = runAppleScript("tell application \"\(app)\" to get player state as string"),
+                  state == "playing" || state == "paused",
+                  let name = runAppleScript("tell application \"\(app)\" to get name of current track"), !name.isEmpty
+            else { continue }
+            let artist = runAppleScript("tell application \"\(app)\" to get artist of current track")
+            return Track(title: name, artist: artist, isPlaying: state == "playing")
         }
 
-        if isRunning(Self.spotifyBundleID),
-           let state = runAppleScript("tell application \"Spotify\" to get player state as string"),
-           state == "playing" || state == "paused",
-           let name = runAppleScript("tell application \"Spotify\" to get name of current track"), !name.isEmpty {
-            title = name
-            artist = runAppleScript("tell application \"Spotify\" to get artist of current track")
-            isPlaying = state == "playing"
-            return
-        }
-
-        for browser in Self.browsers where isRunning(browser.bundleID) {
+        for browser in browsers where running.contains(browser.bundleID) {
             guard let tabTitle = runAppleScript("tell application \"\(browser.name)\" to \(browser.script)"), !tabTitle.isEmpty else { continue }
-            title = tabTitle.replacingOccurrences(of: " - YouTube", with: "")
-            artist = nil
-            isPlaying = true
-            return
+            return Track(title: tabTitle.replacingOccurrences(of: " - YouTube", with: ""), isPlaying: true)
         }
 
-        title = nil
-        artist = nil
-        isPlaying = false
+        return Track()
     }
 
     func togglePlayPause() { control("playpause", key: NX_KEYTYPE_PLAY) }
@@ -74,23 +85,26 @@ final class NowPlayingManager: ObservableObject {
     func previousTrack() { control("previous track", key: NX_KEYTYPE_PREVIOUS) }
 
     private func control(_ command: String, key: Int32) {
-        for (bundleID, app) in [(Self.musicBundleID, "Music"), (Self.spotifyBundleID, "Spotify")] where isRunning(bundleID) {
-            let state = runAppleScript("tell application \"\(app)\" to get player state as string")
-            guard state == "playing" || state == "paused" else { continue }
-            _ = runAppleScript("tell application \"\(app)\" to \(command)")
-            refresh()
-            return
+        let running = runningBundleIDs()
+        Self.scriptQueue.async {
+            for (bundleID, app) in [(Self.musicBundleID, "Music"), (Self.spotifyBundleID, "Spotify")] where running.contains(bundleID) {
+                let state = Self.runAppleScript("tell application \"\(app)\" to get player state as string")
+                guard state == "playing" || state == "paused" else { continue }
+                _ = Self.runAppleScript("tell application \"\(app)\" to \(command)")
+                DispatchQueue.main.async { [weak self] in self?.refresh() }
+                return
+            }
+            DispatchQueue.main.async { sendMediaKey(key) }
         }
-        sendMediaKey(key)
     }
 
-    private func isRunning(_ bundleID: String) -> Bool {
-        NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == bundleID }
+    private func runningBundleIDs() -> Set<String> {
+        Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
     }
 
-    private func runAppleScript(_ source: String) -> String? {
+    private nonisolated static func runAppleScript(_ source: String) -> String? {
         var error: NSDictionary?
-        guard let script = NSAppleScript(source: source) else { return nil }
+        guard let script = NSAppleScript(source: "with timeout of 5 seconds\n\(source)\nend timeout") else { return nil }
         let result = script.executeAndReturnError(&error)
         guard error == nil else { return nil }
         return result.stringValue

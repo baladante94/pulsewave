@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
 
     private var fullScreenController: FullScreenWindowController?
+    private var cursorTimer: Timer?
     private lazy var mainWindowController = MainWindowController(
         viewModel: viewModel,
         audioSourceManager: audioSourceManager,
@@ -30,6 +31,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainWindowController.show()
 
         Task { await audioSourceManager.start() }
+
+        cursorTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+            MainActor.assumeIsolated { Self.hideIdleCursorInFullScreen() }
+        }
+    }
+
+    private static func hideIdleCursorInFullScreen() {
+        guard NSApp.isActive, let window = NSApp.keyWindow, window.styleMask.contains(.fullScreen),
+              window.frame.contains(NSEvent.mouseLocation),
+              CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .mouseMoved) > 2
+        else { return }
+        NSCursor.setHiddenUntilMouseMoves(true)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
