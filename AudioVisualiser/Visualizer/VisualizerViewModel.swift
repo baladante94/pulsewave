@@ -12,6 +12,43 @@ final class VisualizerViewModel: ObservableObject {
         }
     }
 
+    @Published var isBorderEnabled = UserDefaults.standard.bool(forKey: "screenBorderEnabled") {
+        didSet { UserDefaults.standard.set(isBorderEnabled, forKey: "screenBorderEnabled") }
+    }
+    @Published var borderThickness = (UserDefaults.standard.object(forKey: "screenBorderThickness") as? Double) ?? 2 {
+        didSet { UserDefaults.standard.set(borderThickness, forKey: "screenBorderThickness") }
+    }
+
+    @Published var isLyricsEnabled = UserDefaults.standard.bool(forKey: "lyricsModeEnabled") {
+        didSet { UserDefaults.standard.set(isLyricsEnabled, forKey: "lyricsModeEnabled") }
+    }
+    @Published var lyricsScript = LyricsScript(rawValue: UserDefaults.standard.string(forKey: "lyricsScript") ?? "") ?? .native {
+        didSet { UserDefaults.standard.set(lyricsScript.rawValue, forKey: "lyricsScript") }
+    }
+    /// Seconds the lyrics run ahead of the player, to make up for slow headphones or odd timings.
+    @Published var lyricsOffset = UserDefaults.standard.double(forKey: "lyricsOffset") {
+        didSet { UserDefaults.standard.set(lyricsOffset, forKey: "lyricsOffset") }
+    }
+
+    static var savedSidebarOpen: Bool { (UserDefaults.standard.object(forKey: "sidebarOpen") as? Bool) ?? true }
+    @Published var isSidebarOpen = VisualizerViewModel.savedSidebarOpen
+    @Published var isMainWindowFullScreen = false
+
+    /// Opening the sidebar over full screen is a passing peek, so only the windowed choice is saved.
+    func toggleSidebar() {
+        isSidebarOpen.toggle()
+        if !isMainWindowFullScreen { UserDefaults.standard.set(isSidebarOpen, forKey: "sidebarOpen") }
+    }
+
+    static let albumColors = "album"
+    /// Either `albumColors` or a `ColorTheme` raw value.
+    @Published var borderColors = UserDefaults.standard.string(forKey: "screenBorderColors") ?? VisualizerViewModel.albumColors {
+        didSet { UserDefaults.standard.set(borderColors, forKey: "screenBorderColors") }
+    }
+    @Published var borderStyle = BorderStyle(rawValue: UserDefaults.standard.string(forKey: "screenBorderStyle") ?? "") ?? .ribbon {
+        didSet { UserDefaults.standard.set(borderStyle.rawValue, forKey: "screenBorderStyle") }
+    }
+
     let audioSourceManager: AudioSourceManager
     let availableRenderers: [VisualizerRenderer] = [
         MultiverseRenderer(),

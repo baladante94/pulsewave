@@ -9,10 +9,26 @@ A real-time audio visualizer for macOS. It listens to your system audio (or micr
 - 20 colour themes, set separately for the app and the menu bar
 - Beat-synced visuals with separate kick, snare and melody response
 - Now Playing title, artist and controls for Music and Spotify
+- Screen border visualizer that runs clockwise around the display, 1 to 10 mm, in 9 styles, coloured from the album art or any theme
+- Lyrics mode: synced lyrics word by word over the album cover, in the native script or in English letters
+- Collapsible sidebar for all controls
 - Menu bar visualizer in Compact or Wide size
 
+## Shortcuts
+With the main window focused:
+
+| Key | Action |
+|-----|--------|
+| S | Show or hide the sidebar |
+| L | Lyrics mode |
+| F | Full screen |
+| Esc | Leave full screen |
+
+## Lyrics and privacy
+Lyrics mode works with Music and Spotify and uses [lrclib.net](https://lrclib.net), a community database. While it is on, the song title and artist are sent there. Not every song has synced lyrics, and the timing of words within a line is estimated. English shows the words in English letters, it does not translate them.
+
 ## Install
-1. Download `Pulsewave-1.2.0.dmg` from the [latest release](../../releases/latest)
+1. Download `Pulsewave-1.3.0.dmg` from the [latest release](../../releases/latest)
 2. Drag Pulsewave to Applications
 3. The app is not notarized, so the first time, right-click Pulsewave and choose Open, then Open again. If macOS still blocks it, run:
    ```

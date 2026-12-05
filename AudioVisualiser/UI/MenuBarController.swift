@@ -194,8 +194,7 @@ final class MenuBarController: NSObject, ObservableObject {
             return created
         }()
 
-        activePopover.contentSize = NSSize(width: 280, height: 270)
-        activePopover.contentViewController = NSHostingController(
+        let content = NSHostingController(
             rootView: PopoverContentView(
                 viewModel: viewModel,
                 audioSourceManager: audioSourceManager,
@@ -203,6 +202,9 @@ final class MenuBarController: NSObject, ObservableObject {
                 nowPlayingManager: nowPlayingManager
             )
         )
+        // The panel grows and shrinks with the options that are switched on.
+        content.sizingOptions = .preferredContentSize
+        activePopover.contentViewController = content
         activePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
 }

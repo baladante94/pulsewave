@@ -19,14 +19,28 @@ struct PopoverContentView: View {
                 isMenuBarEnabled: menuBarController.isEnabled,
                 menuBarSize: menuBarController.size,
                 menuBarColorTheme: menuBarController.colorTheme,
-                compact: true,
+                isBorderEnabled: viewModel.isBorderEnabled,
+                borderThickness: viewModel.borderThickness,
+                borderStyle: viewModel.borderStyle,
+                borderColors: viewModel.borderColors,
+                isLyricsEnabled: viewModel.isLyricsEnabled,
+                lyricsOffset: viewModel.lyricsOffset,
+                lyricsScript: viewModel.lyricsScript,
+                showsHeadings: false,
                 renderers: viewModel.availableRenderers,
                 sourceBinding: sourceBinding,
                 rendererBinding: rendererBinding,
                 colorThemeBinding: $viewModel.colorTheme,
                 menuBarEnabledBinding: $menuBarController.isEnabled,
                 menuBarSizeBinding: $menuBarController.size,
-                menuBarColorThemeBinding: $menuBarController.colorTheme
+                menuBarColorThemeBinding: $menuBarController.colorTheme,
+                borderEnabledBinding: $viewModel.isBorderEnabled,
+                borderThicknessBinding: $viewModel.borderThickness,
+                borderStyleBinding: $viewModel.borderStyle,
+                borderColorsBinding: $viewModel.borderColors,
+                lyricsEnabledBinding: $viewModel.isLyricsEnabled,
+                lyricsOffsetBinding: $viewModel.lyricsOffset,
+                lyricsScriptBinding: $viewModel.lyricsScript
             )
             .equatable()
 

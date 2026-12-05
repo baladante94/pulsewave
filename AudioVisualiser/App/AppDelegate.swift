@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var fullScreenController: FullScreenWindowController?
     private var cursorTimer: Timer?
+    private var borderController: ScreenBorderController?
     private lazy var mainWindowController = MainWindowController(
         viewModel: viewModel,
         audioSourceManager: audioSourceManager,
@@ -29,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         _ = menuBarController
         mainWindowController.show()
+        borderController = ScreenBorderController(viewModel: viewModel, nowPlaying: nowPlayingManager)
 
         Task { await audioSourceManager.start() }
 
@@ -51,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showFullScreen() {
         if fullScreenController == nil {
-            fullScreenController = FullScreenWindowController(viewModel: viewModel)
+            fullScreenController = FullScreenWindowController(viewModel: viewModel, nowPlaying: nowPlayingManager)
         }
         fullScreenController?.show()
     }

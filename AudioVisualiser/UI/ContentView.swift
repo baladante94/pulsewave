@@ -1,62 +1,34 @@
-import AppKit
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var viewModel: VisualizerViewModel
-    @ObservedObject var audioSourceManager: AudioSourceManager
-    @ObservedObject var menuBarController: MenuBarController
-    @ObservedObject var nowPlayingManager: NowPlayingManager
-
-    @State private var isFullScreen = false
+    let audioSourceManager: AudioSourceManager
+    let menuBarController: MenuBarController
+    let nowPlayingManager: NowPlayingManager
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            VisualizerView(viewModel: viewModel)
-
-            if !isFullScreen {
-            VStack(alignment: .leading, spacing: 8) {
-                NowPlayingView(manager: nowPlayingManager)
-                    .frame(width: 260)
-
-                ControlsPanel(
-                    sourceKind: audioSourceManager.currentKind,
-                    activeRendererID: viewModel.activeRenderer.id,
-                    colorTheme: viewModel.colorTheme,
-                    lastError: audioSourceManager.lastError,
-                    isMenuBarEnabled: menuBarController.isEnabled,
-                    menuBarSize: menuBarController.size,
-                    menuBarColorTheme: menuBarController.colorTheme,
-                    compact: false,
-                    renderers: viewModel.availableRenderers,
-                    sourceBinding: sourceBinding,
-                    rendererBinding: rendererBinding,
-                    colorThemeBinding: $viewModel.colorTheme,
-                    menuBarEnabledBinding: $menuBarController.isEnabled,
-                    menuBarSizeBinding: $menuBarController.size,
-                    menuBarColorThemeBinding: $menuBarController.colorTheme
+        HStack(spacing: 0) {
+            if viewModel.isSidebarOpen {
+                SidebarView(
+                    viewModel: viewModel,
+                    audioSourceManager: audioSourceManager,
+                    menuBarController: menuBarController,
+                    nowPlayingManager: nowPlayingManager
                 )
-                .equatable()
+                .transition(.move(edge: .leading))
             }
-            .padding()
-            }
+
+            StageView(viewModel: viewModel, nowPlaying: nowPlayingManager)
+                .overlay(alignment: .topLeading) {
+                    // Full screen stays clean; S still brings the sidebar back there.
+                    if !viewModel.isSidebarOpen && !viewModel.isMainWindowFullScreen {
+                        SidebarToggle(isOpen: false, action: viewModel.toggleSidebar)
+                            .foregroundStyle(.white)
+                            .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 7))
+                            .padding(12)
+                    }
+                }
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in isFullScreen = true }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { _ in isFullScreen = false }
-    }
-
-    private var sourceBinding: Binding<AudioSourceKind> {
-        Binding(
-            get: { audioSourceManager.currentKind },
-            set: { newValue in
-                Task { await audioSourceManager.switchTo(newValue) }
-            }
-        )
-    }
-
-    private var rendererBinding: Binding<String> {
-        Binding(
-            get: { viewModel.activeRenderer.id },
-            set: { newValue in viewModel.selectRenderer(id: newValue) }
-        )
+        .animation(.easeInOut(duration: 0.22), value: viewModel.isSidebarOpen)
     }
 }

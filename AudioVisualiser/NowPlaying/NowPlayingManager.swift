@@ -17,6 +17,13 @@ final class NowPlayingManager: ObservableObject {
     @Published private(set) var title: String?
     @Published private(set) var artist: String?
     @Published private(set) var isPlaying = false
+    @Published private(set) var artwork: NSImage?
+    @Published private(set) var lyricsQuery: LyricsQuery?
+    private(set) var clock = PlaybackClock()
+    /// Dominant colours of the current cover; empty when the player doesn't offer artwork.
+    private(set) var artworkColors: [SIMD3<Double>] = []
+    private var artworkTrack = ""
+    private var artworkAttempts = 0
 
     private var refreshTimer: Timer?
 
@@ -33,6 +40,12 @@ final class NowPlayingManager: ObservableObject {
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             DispatchQueue.main.async { self?.refresh() }
         }
+        // Both players announce track changes and seeks, so lyrics needn't wait for the timer.
+        for name in ["com.apple.Music.playerInfo", "com.spotify.client.PlaybackStateChanged"] {
+            DistributedNotificationCenter.default().addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refresh() }
+            }
+        }
     }
 
     // AppleScript blocks until the target app (or a pending permission prompt) answers,
@@ -44,6 +57,11 @@ final class NowPlayingManager: ObservableObject {
         var title: String?
         var artist: String?
         var isPlaying = false
+        var app: String?
+        var duration: Double = 0
+        var clock = PlaybackClock()
+
+        var key: String { "\(title ?? "")|\(artist ?? "")" }
     }
 
     func refresh() {
@@ -58,6 +76,12 @@ final class NowPlayingManager: ObservableObject {
                 self.title = track.title
                 self.artist = track.artist
                 self.isPlaying = track.isPlaying
+                self.clock = track.clock
+                let query = track.app == nil ? nil : track.title.map {
+                    LyricsQuery(title: $0, artist: track.artist ?? "", duration: track.duration)
+                }
+                if query != self.lyricsQuery { self.lyricsQuery = query }
+                self.updateArtwork(for: track)
             }
         }
     }
@@ -69,7 +93,16 @@ final class NowPlayingManager: ObservableObject {
                   let name = runAppleScript("tell application \"\(app)\" to get name of current track"), !name.isEmpty
             else { continue }
             let artist = runAppleScript("tell application \"\(app)\" to get artist of current track")
-            return Track(title: name, artist: artist, isPlaying: state == "playing")
+            var track = Track(title: name, artist: artist, isPlaying: state == "playing", app: app)
+            let length = execute("tell application \"\(app)\" to get duration of current track")?.doubleValue ?? 0
+            // Spotify reports milliseconds, Music seconds.
+            track.duration = app == "Spotify" ? length / 1000 : length
+            let asked = ProcessInfo.processInfo.systemUptime
+            if let position = execute("tell application \"\(app)\" to get player position")?.doubleValue {
+                let read = (asked + ProcessInfo.processInfo.systemUptime) / 2
+                track.clock = PlaybackClock(position: position, readAt: read, isRunning: track.isPlaying)
+            }
+            return track
         }
 
         for browser in browsers where running.contains(browser.bundleID) {
@@ -78,6 +111,37 @@ final class NowPlayingManager: ObservableObject {
         }
 
         return Track()
+    }
+
+    private func updateArtwork(for track: Track) {
+        if track.key != artworkTrack {
+            artworkTrack = track.key
+            artworkAttempts = 0
+            artworkColors = []
+            artwork = nil
+        }
+        // Streamed covers can arrive a few seconds after the track starts.
+        guard artworkColors.isEmpty, artworkAttempts < 5, let app = track.app else { return }
+        artworkAttempts += 1
+        let key = track.key
+        Self.scriptQueue.async {
+            guard let data = Self.readArtwork(app: app) else { return }
+            let colors = ArtworkPalette.colors(from: data)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.artworkTrack == key else { return }
+                self.artworkColors = colors
+                self.artwork = NSImage(data: data)
+            }
+        }
+    }
+
+    private nonisolated static func readArtwork(app: String) -> Data? {
+        if app == "Spotify" {
+            guard let link = runAppleScript("tell application \"Spotify\" to get artwork url of current track"),
+                  let url = URL(string: link), url.scheme == "https" else { return nil }
+            return try? Data(contentsOf: url)
+        }
+        return execute("tell application \"Music\" to get raw data of artwork 1 of current track")?.data
     }
 
     func togglePlayPause() { control("playpause", key: NX_KEYTYPE_PLAY) }
@@ -103,11 +167,24 @@ final class NowPlayingManager: ObservableObject {
     }
 
     private nonisolated static func runAppleScript(_ source: String) -> String? {
+        execute(source)?.stringValue
+    }
+
+    private nonisolated static func execute(_ source: String) -> NSAppleEventDescriptor? {
         var error: NSDictionary?
         guard let script = NSAppleScript(source: "with timeout of 5 seconds\n\(source)\nend timeout") else { return nil }
         let result = script.executeAndReturnError(&error)
-        guard error == nil else { return nil }
-        return result.stringValue
+        return error == nil ? result : nil
+    }
+}
+
+struct PlaybackClock: Sendable {
+    var position: Double = 0
+    var readAt: TimeInterval = 0
+    var isRunning = false
+
+    func time() -> Double {
+        isRunning ? position + ProcessInfo.processInfo.systemUptime - readAt : position
     }
 }
 

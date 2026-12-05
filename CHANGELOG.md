@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 - 2026-12-05
+- Screen border visualizer running clockwise around the display, following the notch and rounded corners, with adjustable thickness (1 to 10 mm)
+- 9 border styles, coloured from the album art or any theme
+- Lyrics mode: line-synced lyrics from lrclib.net revealed word by word over the blurred cover, with a sync adjustment
+- Lyrics in the native script or in English letters
+- All controls moved into a collapsible sidebar
+- Shortcuts in the main window: S sidebar, L lyrics, F full screen, Esc to leave it
+- The menu bar popover resizes to fit the options shown
+
 ## 1.2.0 - 2026-12-03
 - New Multiverse Jump style (default): a GPU shader journey through five worlds (Hyperspace, Mirror Dimension, Liquid Cosmos, Sorcerer's Gate, Shattered Reality) joined by portal jumps
 - Kick drum and bass drive zoom punches, shake, spin and shockwaves

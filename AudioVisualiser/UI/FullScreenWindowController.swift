@@ -5,7 +5,7 @@ import SwiftUI
 final class FullScreenWindowController: NSWindowController, NSWindowDelegate {
     private var escapeMonitor: Any?
 
-    init(viewModel: VisualizerViewModel) {
+    init(viewModel: VisualizerViewModel, nowPlaying: NowPlayingManager) {
         let screen = NSScreen.main
         let window = NSWindow(
             contentRect: screen?.frame ?? NSRect(x: 0, y: 0, width: 1280, height: 800),
@@ -21,7 +21,7 @@ final class FullScreenWindowController: NSWindowController, NSWindowDelegate {
         window.hasShadow = false
         window.level = .normal
         window.collectionBehavior = [.fullScreenPrimary]
-        window.contentView = NSHostingView(rootView: VisualizerView(viewModel: viewModel))
+        window.contentView = NSHostingView(rootView: StageView(viewModel: viewModel, nowPlaying: nowPlaying))
 
         super.init(window: window)
         window.delegate = self
