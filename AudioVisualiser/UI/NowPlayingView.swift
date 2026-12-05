@@ -45,7 +45,7 @@ struct NowPlayingView: View {
                 HStack {
                     Image(systemName: "music.note")
                         .foregroundStyle(.secondary)
-                    Text("Nothing playing")
+                    Text(manager.stalledPlayer.map { "\($0) isn’t responding" } ?? "Nothing playing")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)

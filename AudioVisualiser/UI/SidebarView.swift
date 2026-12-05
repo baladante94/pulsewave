@@ -55,6 +55,8 @@ struct SidebarView: View {
                         lyricsScriptBinding: $viewModel.lyricsScript
                     )
                     .equatable()
+
+                    MacControls(viewModel: viewModel)
                 }
                 .padding(.horizontal, 14)
                 .padding(.bottom, 14)

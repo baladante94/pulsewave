@@ -41,6 +41,12 @@ final class FullScreenWindowController: NSWindowController, NSWindowDelegate {
         installEscapeMonitor()
     }
 
+    var isFullScreen: Bool { window?.styleMask.contains(.fullScreen) == true && window?.isOnActiveSpace == true }
+
+    func leave() {
+        window?.toggleFullScreen(nil)
+    }
+
     private func installEscapeMonitor() {
         guard escapeMonitor == nil else { return }
         escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in

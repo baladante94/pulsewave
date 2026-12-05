@@ -8,6 +8,7 @@ struct LyricsView: View {
     @ObservedObject var viewModel: VisualizerViewModel
     @ObservedObject var nowPlaying: NowPlayingManager
     @StateObject private var store = LyricsStore()
+    @ObservedObject private var settings = AppSettings.shared
     @State private var backdrop: NSImage?
 
     var body: some View {
@@ -43,7 +44,14 @@ struct LyricsView: View {
             case .synced(let lyrics):
                 let lines = lyrics.lines(viewModel.lyricsScript)
                 if let index = lines.lastIndex(where: { $0.time <= time }) {
-                    lyric(lines, index: index, time: time, size: size, fontSize: fontSize, beat: beat)
+                    let moment = LyricMoment(
+                        lines: lines, index: index, time: time, size: size, fontSize: fontSize, beat: beat,
+                        phase: audio.phase, accents: accents, cover: nowPlaying.artwork, title: nowPlaying.title ?? "")
+                    if settings.lyricStyle == .burst || lines[index].text.isEmpty {
+                        lyric(lines, index: index, time: time, size: size, fontSize: fontSize, beat: beat)
+                    } else {
+                        styled(moment)
+                    }
                 } else {
                     titleCard(fontSize: fontSize, note: nil)
                 }
@@ -54,12 +62,31 @@ struct LyricsView: View {
             case .offline:
                 titleCard(fontSize: fontSize, note: "Couldn’t reach the lyrics service")
             case .idle:
-                titleCard(fontSize: fontSize, note: "Play a song in Music or Spotify")
+                titleCard(fontSize: fontSize, note: nowPlaying.stalledPlayer.map { "\($0) isn’t responding. Quit it and open it again." }
+                    ?? "Play a song in Music or Spotify")
             }
 
             badge(time: time, size: size, beat: beat)
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    private var accents: [Color] {
+        let cover = nowPlaying.artworkColors.map { Color(red: $0.x, green: $0.y, blue: $0.z) }
+        return cover.isEmpty ? (0..<4).map { viewModel.colorTheme.color(forIndex: $0, count: 4) } : cover
+    }
+
+    @ViewBuilder
+    private func styled(_ moment: LyricMoment) -> some View {
+        switch settings.lyricStyle {
+        case .burst: EmptyView()
+        case .spotlight: SpotlightLyrics(moment: moment)
+        case .marquee: MarqueeLyrics(moment: moment)
+        case .splitFlap: SplitFlapLyrics(moment: moment)
+        case .orbit: OrbitLyrics(moment: moment)
+        case .typewriter: TypewriterLyrics(moment: moment)
+        case .waveRider: WaveRiderLyrics(moment: moment)
+        }
     }
 
     @ViewBuilder

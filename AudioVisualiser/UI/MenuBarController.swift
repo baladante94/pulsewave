@@ -62,6 +62,7 @@ final class MenuBarController: NSObject, ObservableObject {
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
     private var iconTimer: Timer?
+    private let caps = PeakCaps()
 
     init(
         viewModel: VisualizerViewModel,
@@ -142,11 +143,26 @@ final class MenuBarController: NSObject, ObservableObject {
         let barWidth = size == .wide ? max(2, (width - spacing * CGFloat(barCount - 1)) / CGFloat(barCount)) : 2
 
         let colorTheme = colorTheme
+        let showsPeaks = AppSettings.shared.menuBarStyle == .peakBars
+        let peaks = caps.advance(to: Array(bands.prefix(barCount)))
+        // Peak bars keep a little headroom for the dash.
+        let reach = showsPeaks ? height - 3 : height
         let content = HStack(alignment: .bottom, spacing: spacing) {
             ForEach(0..<max(barCount, 1), id: \.self) { index in
-                RoundedRectangle(cornerRadius: 0.5)
-                    .fill(colorTheme.color(forIndex: index, count: barCount))
-                    .frame(width: barWidth, height: barCount > 0 ? max(1.5, min(height, CGFloat(bands[index]) * height)) : 1.5)
+                let color = colorTheme.color(forIndex: index, count: barCount)
+                let bar = barCount > 0 ? max(1.5, min(reach, CGFloat(bands[index]) * reach)) : 1.5
+                ZStack(alignment: .bottom) {
+                    RoundedRectangle(cornerRadius: 0.5)
+                        .fill(color)
+                        .frame(width: barWidth, height: bar)
+                    if showsPeaks, index < peaks.count {
+                        Rectangle()
+                            .fill(color)
+                            .frame(width: barWidth, height: 1.5)
+                            .offset(y: -(max(bar, min(reach, CGFloat(peaks[index]) * reach)) + 1))
+                    }
+                }
+                .frame(width: barWidth, height: height, alignment: .bottom)
             }
         }
         .frame(width: width, height: height, alignment: .bottom)

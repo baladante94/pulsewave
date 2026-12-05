@@ -5,14 +5,20 @@ A real-time audio visualizer for macOS. It listens to your system audio (or micr
 > **Flashing lights warning:** the visuals, Multiverse Jump especially, flash, shake and pulse intensely with the music. Do not use them if you or anyone watching has photosensitive epilepsy or is sensitive to flashing images.
 
 ## Features
-- Seven styles, including Multiverse Jump and the Trippy Tunnel kaleidoscope
+- Twelve looks, including Peak Bars, Multiverse Jump, the Trippy Tunnel kaleidoscope, Kolam, Vinyl Deck, Sound Mountains and Lantern Night
+- Seven lyric styles: Burst, Spotlight Focus, Cinema Marquee, Departure Board, Word Orbit, Typewriter and Wave Rider
+- Optional new look and lyric style for every song
 - 20 colour themes, set separately for the app and the menu bar
 - Beat-synced visuals with separate kick, snare and melody response
 - Now Playing title, artist and controls for Music and Spotify
 - Screen border visualizer that runs clockwise around the display, 1 to 10 mm, in 9 styles, coloured from the album art or any theme
 - Lyrics mode: synced lyrics word by word over the album cover, in the native script or in English letters
+- Border brightness, all screens or only the main one, and a fade when the music stops
+- Mini disc in a screen corner to play, pause, skip or go full screen
+- Shortcuts that work from any app, open at login, and wallpaper snapshots
+- The border and disc step aside for full-screen apps
 - Collapsible sidebar for all controls
-- Menu bar visualizer in Compact or Wide size
+- Menu bar visualizer in Compact or Wide size, as Spectrum Bars or Peak Bars
 
 ## Shortcuts
 With the main window focused:
@@ -24,11 +30,21 @@ With the main window focused:
 | F | Full screen |
 | Esc | Leave full screen |
 
+From any app, hold Control, Option and Command:
+
+| Key | Action |
+|-----|--------|
+| F | Full screen |
+| L | Lyrics mode |
+| B | Screen border |
+| D | Mini disc |
+| S | Surprise me: another look and lyric style |
+
 ## Lyrics and privacy
 Lyrics mode works with Music and Spotify and uses [lrclib.net](https://lrclib.net), a community database. While it is on, the song title and artist are sent there. Not every song has synced lyrics, and the timing of words within a line is estimated. English shows the words in English letters, it does not translate them.
 
 ## Install
-1. Download `Pulsewave-1.3.0.dmg` from the [latest release](../../releases/latest)
+1. Download `Pulsewave-1.4.0.dmg` from the [latest release](../../releases/latest)
 2. Drag Pulsewave to Applications
 3. The app is not notarized, so the first time, right-click Pulsewave and choose Open, then Open again. If macOS still blocks it, run:
    ```

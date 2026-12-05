@@ -9,7 +9,8 @@ final class ScreenBorderController {
     private let viewModel: VisualizerViewModel
     private let nowPlaying: NowPlayingManager
     private let motion = BorderMotion()
-    private var panels: [NSPanel] = []
+    private var panels: [(panel: NSPanel, screen: NSScreen)] = []
+    private var coverTimer: Timer?
     private var subscriptions: Set<AnyCancellable> = []
 
     init(viewModel: VisualizerViewModel, nowPlaying: NowPlayingManager) {
@@ -22,6 +23,18 @@ final class ScreenBorderController {
             .sink { [weak self] enabled, thickness in self?.rebuild(enabled: enabled, thickness: thickness) }
             .store(in: &subscriptions)
 
+        AppSettings.shared.$borderOnAllScreens
+            .dropFirst()
+            .sink { [weak self] allScreens in
+                guard let self else { return }
+                rebuild(enabled: viewModel.isBorderEnabled, thickness: viewModel.borderThickness, allScreens: allScreens)
+            }
+            .store(in: &subscriptions)
+
+        coverTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stepAsideIfCovered() }
+        }
+
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in
                 guard let self else { return }
@@ -30,12 +43,24 @@ final class ScreenBorderController {
             .store(in: &subscriptions)
     }
 
-    private func rebuild(enabled: Bool, thickness: Double) {
-        panels.forEach { $0.orderOut(nil) }
+    private func stepAsideIfCovered() {
+        guard !panels.isEmpty else { return }
+        let covered = AppSettings.shared.stepsAsideForFullScreen ? FullScreenApps.coveredScreens() : []
+        for item in panels {
+            let hide = covered.contains(item.screen)
+            if hide == item.panel.isVisible {
+                if hide { item.panel.orderOut(nil) } else { item.panel.orderFrontRegardless() }
+            }
+        }
+    }
+
+    private func rebuild(enabled: Bool, thickness: Double, allScreens: Bool? = nil) {
+        panels.forEach { $0.panel.orderOut(nil) }
         panels = []
         guard enabled else { return }
 
-        for screen in NSScreen.screens {
+        let all = allScreens ?? AppSettings.shared.borderOnAllScreens
+        for screen in all ? NSScreen.screens : Array(NSScreen.screens.prefix(1)) {
             let base = CGFloat(thickness) * pointsPerMillimetre(screen)
             let depth = (base * BorderEdgeView.maxGrowth).rounded(.up)
             let outline = BorderOutline(screen: screen)
@@ -52,7 +77,7 @@ final class ScreenBorderController {
                 }
                 let view = BorderEdgeView(viewModel: viewModel, nowPlaying: nowPlaying, motion: motion, outline: outline, edge: edge, area: area, base: base)
                 let rect = NSRect(x: frame.minX + area.minX, y: frame.maxY - area.maxY, width: area.width, height: area.height)
-                panels.append(makePanel(frame: rect, content: view))
+                panels.append((makePanel(frame: rect, content: view), screen))
             }
         }
     }

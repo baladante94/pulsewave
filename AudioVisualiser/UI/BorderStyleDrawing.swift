@@ -9,11 +9,28 @@ extension BorderEdgeView {
             outline.inner(item.point, depth: min(max(depth, 0), limit))
         }
 
-        // Bars and dots would fan into diagonals where the outline is mitred, so they skip those spots.
-        func isStraight(_ item: Sample, _ depth: CGFloat) -> Bool {
-            let place = inward(item, depth)
-            return abs(place.x - item.point.position.x - item.point.inward.dx * min(depth, limit)) < 2
-                && abs(place.y - item.point.position.y - item.point.inward.dy * min(depth, limit)) < 2
+        // How far a bar here can stand before it would cross the bars of the neighbouring edge.
+        // Shortening them towards each corner makes the two edges meet along the diagonal.
+        func room(_ item: Sample) -> CGFloat {
+            let place = item.point.position
+            // Round the notch's curves long bars fan out like a sunburst, so they stay short there.
+            let isCurve = abs(item.point.inward.dx) > 0.02 && abs(item.point.inward.dy) > 0.02
+            if isCurve, case .free = item.point.limit { return base * 0.6 }
+            switch item.point.limit {
+            case let .x(low, high): return min(place.x - low, high - place.x) - 3
+            case let .y(low, high): return min(place.y - low, high - place.y) - 3
+            case .corner: return 9
+            case .free: return limit
+            }
+        }
+
+        func straight(_ item: Sample, _ depth: CGFloat) -> CGPoint {
+            CGPoint(x: item.point.position.x + item.point.inward.dx * depth, y: item.point.position.y + item.point.inward.dy * depth)
+        }
+
+        /// 1 where a bar of this height fits, smaller towards the corners, never quite gone.
+        func squeeze(_ item: Sample, _ height: CGFloat) -> CGFloat {
+            min(1, max(room(item), base * 0.45) / max(height, 1))
         }
 
         switch style {
@@ -29,26 +46,27 @@ extension BorderEdgeView {
 
         case .bars:
             for item in samples {
-                let depth = base * CGFloat(0.25 + item.value * item.value * 2.8 + item.comet * 0.6) + base * pulse * 0.5
-                guard isStraight(item, depth) else { continue }
-                stroke(from: item.point.position, to: inward(item, depth), item: item, width: 5, context: &context)
+                let depth = min(base * CGFloat(0.25 + item.value * item.value * 2.8 + item.comet * 0.6) + base * pulse * 0.5, limit)
+                stroke(from: item.point.position, to: straight(item, depth * squeeze(item, depth)), item: item, width: 5, context: &context)
             }
 
         case .mirrorBars:
             for item in samples {
                 let half = base * CGFloat(0.12 + item.value * item.value * 1.5 + item.comet * 0.3) + base * pulse * 0.25
                 let middle = base * 1.9
-                guard isStraight(item, middle + half) else { continue }
-                stroke(from: inward(item, middle - half), to: inward(item, middle + half), item: item, width: 4.5, context: &context)
+                let fit = squeeze(item, middle + half)
+                stroke(from: straight(item, max(0, middle - half) * fit), to: straight(item, min(middle + half, limit) * fit), item: item, width: 4.5, context: &context)
             }
 
         case .dotGrid:
             let size = max(2, base * 0.62)
             for item in samples {
                 let lit = Int((item.value * item.value * 4 + item.comet * 2 + Double(pulse)).rounded())
-                for row in 0..<5 where isStraight(item, size / 2 + CGFloat(row) * size * 1.35) {
+                for row in 0..<5 {
+                    let depth = size / 2 + CGFloat(row) * size * 1.35
+                    guard row == 0 || depth <= room(item) else { break }
                     let alpha = row == 0 || row < lit ? item.brightness : 0.07
-                    dot(at: inward(item, size / 2 + CGFloat(row) * size * 1.35), size: size, color: item.color, alpha: alpha, context: &context)
+                    dot(at: straight(item, depth), size: size, color: item.color, alpha: alpha, context: &context)
                 }
             }
 

@@ -13,13 +13,21 @@ final class BorderMotion {
     private(set) var beatCount = 0
     private(set) var colors = [SIMD3<Double>](repeating: SIMD3(1, 1, 1), count: BorderMotion.stopCount)
     private var surge: Double = 0
+    /// Fades the whole border away once the music has stopped for a moment.
+    private(set) var presence: Double = 1
+    private var quietFor: Double = 0
     private var lastBeat: Float = 0
     private var lastSnare: Float = 0
     private var lastTime: TimeInterval?
 
-    func advance(state: AnalysisResult, palette: [SIMD3<Double>], now: TimeInterval) {
+    func advance(state: AnalysisResult, palette: [SIMD3<Double>], fadesWhenQuiet: Bool, now: TimeInterval) {
         let dt = min(0.1, max(0, now - (lastTime ?? now)))
         lastTime = now
+
+        let isQuiet = (state.spectrumBands.max() ?? 0) < 0.03
+        quietFor = isQuiet ? quietFor + dt : 0
+        let target: Double = fadesWhenQuiet && quietFor > 1.5 ? 0 : 1
+        presence += (target - presence) * min(1, dt * (target > presence ? 8 : 1.6))
 
         if state.beatPulse > lastBeat + 0.15 {
             surge = Double(state.beatPulse)
@@ -56,8 +64,10 @@ struct BorderEdgeView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             Canvas { context, _ in
-                motion.advance(state: viewModel.smoothedResult, palette: palette(), now: timeline.date.timeIntervalSinceReferenceDate)
-                draw(context: &context)
+                let settings = AppSettings.shared
+                motion.advance(state: viewModel.smoothedResult, palette: palette(), fadesWhenQuiet: settings.borderFadesWhenQuiet, now: timeline.date.timeIntervalSinceReferenceDate)
+                context.opacity = settings.borderBrightness * motion.presence
+                if context.opacity > 0.01 { draw(context: &context) }
             }
         }
         .ignoresSafeArea()

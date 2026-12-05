@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Foundation
 
 /// Reads "now playing" title/artist for Music.app and Spotify via AppleScript (both are
@@ -18,6 +19,8 @@ final class NowPlayingManager: ObservableObject {
     @Published private(set) var artist: String?
     @Published private(set) var isPlaying = false
     @Published private(set) var artwork: NSImage?
+    /// A player that is open but has stopped answering, which only reopening it cures.
+    @Published private(set) var stalledPlayer: String?
     @Published private(set) var lyricsQuery: LyricsQuery?
     private(set) var clock = PlaybackClock()
     /// Dominant colours of the current cover; empty when the player doesn't offer artwork.
@@ -58,6 +61,7 @@ final class NowPlayingManager: ObservableObject {
         var artist: String?
         var isPlaying = false
         var app: String?
+        var stalled: String?
         var duration: Double = 0
         var clock = PlaybackClock()
 
@@ -73,10 +77,17 @@ final class NowPlayingManager: ObservableObject {
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.isRefreshing = false
+                self.stalledPlayer = track.stalled
                 self.title = track.title
                 self.artist = track.artist
                 self.isPlaying = track.isPlaying
-                self.clock = track.clock
+                // A position that couldn't be read keeps the running clock, so the lyrics don't jump to the start.
+                let missedPosition = track.app != nil && track.clock.readAt == 0 && track.title == TrackFeed.title
+                if !missedPosition { self.clock = track.clock }
+                TrackFeed.title = track.title ?? ""
+                TrackFeed.artist = track.artist ?? ""
+                TrackFeed.clock = self.clock
+                TrackFeed.duration = track.duration
                 let query = track.app == nil ? nil : track.title.map {
                     LyricsQuery(title: $0, artist: track.artist ?? "", duration: track.duration)
                 }
@@ -88,7 +99,9 @@ final class NowPlayingManager: ObservableObject {
 
     private nonisolated static func readTrack(running: Set<String>) -> Track {
         for (bundleID, app) in [(musicBundleID, "Music"), (spotifyBundleID, "Spotify")] where running.contains(bundleID) {
-            guard let state = runAppleScript("tell application \"\(app)\" to get player state as string"),
+            let (answer, failure) = executeReporting("tell application \"\(app)\" to get player state as string")
+            if failure == errAETimeout { return Track(stalled: app) }
+            guard let state = answer?.stringValue,
                   state == "playing" || state == "paused",
                   let name = runAppleScript("tell application \"\(app)\" to get name of current track"), !name.isEmpty
             else { continue }
@@ -119,6 +132,7 @@ final class NowPlayingManager: ObservableObject {
             artworkAttempts = 0
             artworkColors = []
             artwork = nil
+            TrackFeed.cover = nil
         }
         // Streamed covers can arrive a few seconds after the track starts.
         guard artworkColors.isEmpty, artworkAttempts < 5, let app = track.app else { return }
@@ -131,6 +145,7 @@ final class NowPlayingManager: ObservableObject {
                 guard let self, self.artworkTrack == key else { return }
                 self.artworkColors = colors
                 self.artwork = NSImage(data: data)
+                TrackFeed.cover = self.artwork?.cgImage(forProposedRect: nil, context: nil, hints: nil)
             }
         }
     }
@@ -171,10 +186,15 @@ final class NowPlayingManager: ObservableObject {
     }
 
     private nonisolated static func execute(_ source: String) -> NSAppleEventDescriptor? {
+        executeReporting(source).result
+    }
+
+    private nonisolated static func executeReporting(_ source: String) -> (result: NSAppleEventDescriptor?, failure: Int) {
         var error: NSDictionary?
-        guard let script = NSAppleScript(source: "with timeout of 5 seconds\n\(source)\nend timeout") else { return nil }
+        guard let script = NSAppleScript(source: "with timeout of 5 seconds\n\(source)\nend timeout") else { return (nil, 0) }
         let result = script.executeAndReturnError(&error)
-        return error == nil ? result : nil
+        guard let error else { return (result, 0) }
+        return (nil, error[NSAppleScript.errorNumber] as? Int ?? 0)
     }
 }
 

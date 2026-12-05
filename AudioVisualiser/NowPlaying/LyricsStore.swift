@@ -94,16 +94,16 @@ final class LyricsStore: ObservableObject {
             ["q": "\(title) \(artist)"],
             ["track_name": title]
         ]
-        var native: [LyricLine] = []
-        var latin: [LyricLine] = []
+        var natives: [[LyricLine]] = []
+        var latins: [[LyricLine]] = []
         for (attempt, parameters) in searches.enumerated() {
             // The title-only search is a last resort: it can land on another song of the same name.
-            if attempt == searches.count - 1, !(native.isEmpty && latin.isEmpty) { break }
+            if attempt == searches.count - 1, !(natives.isEmpty && latins.isEmpty) { break }
             let records: [Record]
             do {
                 records = try await search(parameters)
             } catch {
-                if native.isEmpty && latin.isEmpty { throw error }
+                if natives.isEmpty && latins.isEmpty { throw error }
                 break
             }
             // A different cut of the song would drift out of sync, so the length has to match.
@@ -115,18 +115,52 @@ final class LyricsStore: ObservableObject {
             for match in matches {
                 let lines = parse(match.record.syncedLyrics ?? "")
                 guard !lines.isEmpty else { continue }
+                // Repeat uploads of one timing are kept: each is a vote for it.
                 if isLatin(lines) {
-                    if latin.isEmpty { latin = lines }
-                } else if native.isEmpty {
-                    native = lines
+                    latins.append(lines)
+                } else {
+                    natives.append(lines)
                 }
             }
-            if !native.isEmpty && !latin.isEmpty { break }
+            if !natives.isEmpty && !latins.isEmpty { break }
         }
-        return Lyrics(
-            native: native.isEmpty ? latin : native,
-            english: latin.isEmpty ? native.map { LyricLine(time: $0.time, text: romanized($0.text)) } : latin
-        )
+        return choose(natives: natives, latins: latins)
+    }
+
+    /// Anyone can upload timings, and some are far off. The version the others agree with wins, and a
+    /// typed English one is only used if it keeps time with it; otherwise the native lines are spelled out.
+    private nonisolated static func choose(natives: [[LyricLine]], latins: [[LyricLine]]) -> Lyrics {
+        func consensus(_ candidates: [[LyricLine]]) -> [LyricLine]? {
+            let scores = candidates.indices.map { i in
+                candidates.indices.filter { $0 != i }.reduce(0) { $0 + agreement(candidates[i], candidates[$1]) }
+            }
+            // On a tie the earlier one stays, which is the closest in length to the song.
+            guard let best = scores.indices.max(by: { scores[$0] < scores[$1] }) else { return nil }
+            return candidates[scores.firstIndex(of: scores[best]) ?? best]
+        }
+        guard let native = consensus(natives) else {
+            let latin = consensus(latins) ?? []
+            return Lyrics(native: latin, english: latin)
+        }
+        let typed = latins.map { (lines: $0, score: agreement($0, native)) }.max { $0.score < $1.score }
+        let english: [LyricLine]
+        if let typed, typed.score >= 0.65 {
+            english = typed.lines
+        } else {
+            english = native.map { LyricLine(time: $0.time, text: romanized($0.text)) }
+        }
+        return Lyrics(native: native, english: english)
+    }
+
+    /// The share of lines that start together in two versions, counted from both sides.
+    private nonisolated static func agreement(_ a: [LyricLine], _ b: [LyricLine]) -> Double {
+        let first = a.filter { !$0.text.isEmpty }.map(\.time)
+        let second = b.filter { !$0.text.isEmpty }.map(\.time)
+        guard !first.isEmpty, !second.isEmpty else { return 0 }
+        func share(_ these: [Double], _ those: [Double]) -> Double {
+            Double(these.filter { time in those.contains { abs($0 - time) <= 0.8 } }.count) / Double(these.count)
+        }
+        return (share(first, second) + share(second, first)) / 2
     }
 
     private nonisolated static func search(_ parameters: [String: String]) async throws -> [Record] {

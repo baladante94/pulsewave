@@ -85,6 +85,8 @@ struct ControlsPanel: View, Equatable {
             .pickerStyle(.menu)
             .fillWidth()
 
+            ShuffleControl()
+
             if let lastError {
                 Text(lastError)
                     .font(.caption)
@@ -98,6 +100,8 @@ struct ControlsPanel: View, Equatable {
                 .help("Looks the song up on lrclib.net. Shortcut: L")
 
             if isLyricsEnabled {
+                LyricStyleControl()
+
                 Picker("Lyrics language", selection: lyricsScriptBinding) {
                     ForEach(LyricsScript.allCases) { script in
                         Text(script.displayName).tag(script)
@@ -143,6 +147,9 @@ struct ControlsPanel: View, Equatable {
                 .pickerStyle(.menu)
                 .fillWidth()
 
+                // The popover would grow taller than a laptop screen with these in it.
+                if showsHeadings { BorderExtraControls() }
+
                 Picker("Border Colors", selection: borderColorsBinding) {
                     Text("Album Art").tag(VisualizerViewModel.albumColors)
                     Divider()
@@ -168,6 +175,8 @@ struct ControlsPanel: View, Equatable {
                 .pickerStyle(.segmented)
             .labelsHidden()
             .fillWidth()
+
+                MenuBarStyleControl()
 
                 Picker("Menu Bar Colors", selection: menuBarColorThemeBinding) {
                     ForEach(ColorTheme.allCases) { theme in

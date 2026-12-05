@@ -5,7 +5,9 @@ import Foundation
 @MainActor
 final class VisualizerViewModel: ObservableObject {
     @Published private(set) var smoothedResult: AnalysisResult = .empty
-    @Published var activeRenderer: VisualizerRenderer
+    @Published var activeRenderer: VisualizerRenderer {
+        didSet { UserDefaults.standard.set(activeRenderer.id, forKey: "activeVisualizer") }
+    }
     @Published var colorTheme: ColorTheme {
         didSet {
             UserDefaults.standard.set(colorTheme.rawValue, forKey: "appColorTheme")
@@ -54,10 +56,15 @@ final class VisualizerViewModel: ObservableObject {
         MultiverseRenderer(),
         TrippyRenderer(),
         SpectrumBarsRenderer(),
+        SpectrumBarsRenderer(showsPeaks: true),
         MirrorBarsRenderer(),
         RadialPulseRenderer(),
         WaveformRibbonRenderer(),
-        DotGridRenderer()
+        DotGridRenderer(),
+        VinylDeckRenderer(),
+        KolamRenderer(),
+        RidgelineRenderer(),
+        LanternRenderer()
     ]
 
     private let analyzer = AudioAnalyzer()
@@ -75,7 +82,8 @@ final class VisualizerViewModel: ObservableObject {
 
     init(audioSourceManager: AudioSourceManager) {
         self.audioSourceManager = audioSourceManager
-        self.activeRenderer = availableRenderers[0]
+        let storedRenderer = UserDefaults.standard.string(forKey: "activeVisualizer")
+        self.activeRenderer = availableRenderers.first { $0.id == storedRenderer } ?? availableRenderers[0]
         let storedTheme = UserDefaults.standard.string(forKey: "appColorTheme")
         self.colorTheme = ColorTheme(rawValue: storedTheme ?? "") ?? .spectrum
 
@@ -90,6 +98,13 @@ final class VisualizerViewModel: ObservableObject {
     func selectRenderer(id: String) {
         guard let renderer = availableRenderers.first(where: { $0.id == id }) else { return }
         activeRenderer = renderer
+    }
+
+    /// A fresh look and lyric style, never the one just shown.
+    func shuffleLook() {
+        activeRenderer = availableRenderers.filter { $0.id != activeRenderer.id }.randomElement() ?? activeRenderer
+        let settings = AppSettings.shared
+        settings.lyricStyle = LyricStyle.allCases.filter { $0 != settings.lyricStyle }.randomElement() ?? settings.lyricStyle
     }
 
     private func handle(_ result: AnalysisResult) {

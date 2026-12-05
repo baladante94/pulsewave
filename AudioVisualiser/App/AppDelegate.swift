@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -16,6 +17,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var fullScreenController: FullScreenWindowController?
     private var cursorTimer: Timer?
     private var borderController: ScreenBorderController?
+    private var discController: MiniDiscController?
+    private var hotKeys: HotKeys?
+    private var subscriptions: Set<AnyCancellable> = []
     private lazy var mainWindowController = MainWindowController(
         viewModel: viewModel,
         audioSourceManager: audioSourceManager,
@@ -31,6 +35,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = menuBarController
         mainWindowController.show()
         borderController = ScreenBorderController(viewModel: viewModel, nowPlaying: nowPlayingManager)
+
+        discController = MiniDiscController(viewModel: viewModel, nowPlaying: nowPlayingManager) { [weak self] in
+            self?.showFullScreen()
+        }
+        let keys = HotKeys { [weak self] action in self?.perform(action) }
+        hotKeys = keys
+        AppSettings.shared.$usesGlobalShortcuts
+            .sink { keys.setEnabled($0) }
+            .store(in: &subscriptions)
+        nowPlayingManager.$title
+            .compactMap { $0 }
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] _ in
+                if AppSettings.shared.shufflesPerSong { self?.viewModel.shuffleLook() }
+            }
+            .store(in: &subscriptions)
 
         Task { await audioSourceManager.start() }
 
@@ -51,10 +72,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
+    private func perform(_ action: HotKeys.Action) {
+        switch action {
+        case .fullScreen:
+            if let controller = fullScreenController, controller.isFullScreen { controller.leave() } else { showFullScreen() }
+        case .lyrics: viewModel.isLyricsEnabled.toggle()
+        case .border: viewModel.isBorderEnabled.toggle()
+        case .disc: AppSettings.shared.isDiscEnabled.toggle()
+        case .shuffle: viewModel.shuffleLook()
+        }
+    }
+
     func showFullScreen() {
         if fullScreenController == nil {
             fullScreenController = FullScreenWindowController(viewModel: viewModel, nowPlaying: nowPlayingManager)
         }
+        NSApp.activate(ignoringOtherApps: true)
         fullScreenController?.show()
     }
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.0 - 2026-12-05
+- New looks: Vinyl Deck, Kolam, Sound Mountains and Lantern Night
+- New Peak Bars style with old-school falling dashes
+- Screen border bars now reach into the corners, shortening to meet cleanly, and no longer fan out at the notch
+- Spotlight Focus lyric style
+- Lyrics prefer the timing most uploaded versions agree on, and no longer jump if the player is slow to answer
+- A player that stops responding is now named instead of showing as nothing playing
+- Menu bar style choice: Spectrum Bars or Peak Bars
+- New lyric styles: Cinema Marquee, Departure Board, Word Orbit, Typewriter and Wave Rider
+- New look every song, and the chosen look is remembered
+- Screen border brightness, screen choice and fade when the music stops
+- Mini disc in a screen corner
+- Shortcuts from any app, open at login and wallpaper snapshots
+- Border and mini disc step aside for full-screen apps
+
 ## 1.3.0 - 2026-12-05
 - Screen border visualizer running clockwise around the display, following the notch and rounded corners, with adjustable thickness (1 to 10 mm)
 - 9 border styles, coloured from the album art or any theme
