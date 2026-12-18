@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - 2026-12-18
 - Sidebar reorganised into Music, Look, Displays and Mac tabs; each screen has one card for what it shows, its look and its border
 - The menu bar panel now holds just the music controls and the display start button
 - Display setup: choose lyrics, a visualizer or nothing for each monitor, with its own look
