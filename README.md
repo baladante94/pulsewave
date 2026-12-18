@@ -13,7 +13,8 @@ A real-time audio visualizer for macOS. It listens to your system audio (or micr
 - Now Playing title, artist and controls for Music and Spotify
 - Screen border visualizer that runs clockwise around the display, 1 to 10 mm, in 9 styles, coloured from the album art or any theme
 - Lyrics mode: synced lyrics word by word over the album cover, in the native script or in English letters
-- Border brightness, all screens or only the main one, and a fade when the music stops
+- Border brightness, on or off per display, and a fade when the music stops
+- Display setup: give each monitor lyrics, a visualizer with its own look, or leave it free, then start and stop them together
 - Mini disc in a screen corner to play, pause, skip or go full screen
 - Shortcuts that work from any app, open at login, and wallpaper snapshots
 - The border and disc step aside for full-screen apps
@@ -27,8 +28,10 @@ With the main window focused:
 |-----|--------|
 | S | Show or hide the sidebar |
 | L | Lyrics mode |
-| F | Full screen |
-| Esc | Leave full screen |
+| F | Full screen, or show on the displays you set up |
+| Esc | Leave full screen or stop showing on displays |
+| Space | Play or pause |
+| ← → | Previous or next track |
 
 From any app, hold Control, Option and Command:
 
@@ -39,6 +42,7 @@ From any app, hold Control, Option and Command:
 | B | Screen border |
 | D | Mini disc |
 | S | Surprise me: another look and lyric style |
+| P | Start or stop showing on displays |
 
 ## Lyrics and privacy
 Lyrics mode works with Music and Spotify and uses [lrclib.net](https://lrclib.net), a community database. While it is on, the song title and artist are sent there. Not every song has synced lyrics, and the timing of words within a line is estimated. English shows the words in English letters, it does not translate them.

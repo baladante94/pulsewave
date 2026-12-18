@@ -161,19 +161,51 @@ final class NowPlayingManager: ObservableObject {
 
     func togglePlayPause() { control("playpause", key: NX_KEYTYPE_PLAY) }
     func nextTrack() { control("next track", key: NX_KEYTYPE_NEXT) }
-    func previousTrack() { control("previous track", key: NX_KEYTYPE_PREVIOUS) }
+    // Music's "previous track" only restarts a shuffled song; "back track" behaves like its own button.
+    func previousTrack() { control("previous track", inMusic: "back track", key: NX_KEYTYPE_PREVIOUS) }
 
-    private func control(_ command: String, key: Int32) {
+    func seek(to seconds: Double) {
+        // Moved at once so the bar and lyrics don't snap back while the player catches up.
+        clock = PlaybackClock(position: seconds, readAt: ProcessInfo.processInfo.systemUptime, isRunning: isPlaying)
+        TrackFeed.clock = clock
+        onPlayer { app in
+            _ = Self.runAppleScript("tell application \"\(app)\" to set player position to \(Int(seconds.rounded()))")
+            DispatchQueue.main.async { [weak self] in self?.refresh() }
+        }
+    }
+
+    /// The player's own volume from 0 to 100; never answers when neither Music nor Spotify is in use.
+    func readVolume(_ answer: @escaping @MainActor @Sendable (Double) -> Void) {
+        onPlayer { app in
+            guard let volume = Self.execute("tell application \"\(app)\" to get sound volume")?.doubleValue else { return }
+            DispatchQueue.main.async { answer(volume) }
+        }
+    }
+
+    func setVolume(_ volume: Double) {
+        onPlayer { app in
+            _ = Self.runAppleScript("tell application \"\(app)\" to set sound volume to \(Int(volume.rounded()))")
+        }
+    }
+
+    private func control(_ command: String, inMusic: String? = nil, key: Int32) {
+        onPlayer(otherwise: { sendMediaKey(key) }) { app in
+            _ = Self.runAppleScript("tell application \"\(app)\" to \(app == "Music" ? inMusic ?? command : command)")
+            DispatchQueue.main.async { [weak self] in self?.refresh() }
+        }
+    }
+
+    /// Runs on the script queue against whichever of Music or Spotify has a track loaded.
+    private func onPlayer(otherwise: (@MainActor @Sendable () -> Void)? = nil, _ work: @escaping @Sendable (String) -> Void) {
         let running = runningBundleIDs()
         Self.scriptQueue.async {
             for (bundleID, app) in [(Self.musicBundleID, "Music"), (Self.spotifyBundleID, "Spotify")] where running.contains(bundleID) {
                 let state = Self.runAppleScript("tell application \"\(app)\" to get player state as string")
                 guard state == "playing" || state == "paused" else { continue }
-                _ = Self.runAppleScript("tell application \"\(app)\" to \(command)")
-                DispatchQueue.main.async { [weak self] in self?.refresh() }
+                work(app)
                 return
             }
-            DispatchQueue.main.async { sendMediaKey(key) }
+            if let otherwise { DispatchQueue.main.async { otherwise() } }
         }
     }
 

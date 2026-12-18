@@ -52,20 +52,25 @@ final class VisualizerViewModel: ObservableObject {
     }
 
     let audioSourceManager: AudioSourceManager
-    let availableRenderers: [VisualizerRenderer] = [
-        MultiverseRenderer(),
-        TrippyRenderer(),
-        SpectrumBarsRenderer(),
-        SpectrumBarsRenderer(showsPeaks: true),
-        MirrorBarsRenderer(),
-        RadialPulseRenderer(),
-        WaveformRibbonRenderer(),
-        DotGridRenderer(),
-        VinylDeckRenderer(),
-        KolamRenderer(),
-        RidgelineRenderer(),
-        LanternRenderer()
-    ]
+    let availableRenderers = VisualizerViewModel.makeRenderers()
+
+    /// Renderers keep animation state, so every display that draws needs a set of its own.
+    static func makeRenderers() -> [VisualizerRenderer] {
+        [
+            MultiverseRenderer(),
+            TrippyRenderer(),
+            SpectrumBarsRenderer(),
+            SpectrumBarsRenderer(showsPeaks: true),
+            MirrorBarsRenderer(),
+            RadialPulseRenderer(),
+            WaveformRibbonRenderer(),
+            DotGridRenderer(),
+            VinylDeckRenderer(),
+            KolamRenderer(),
+            RidgelineRenderer(),
+            LanternRenderer()
+        ]
+    }
 
     private let analyzer = AudioAnalyzer()
     private let beatDetector = BeatDetector()

@@ -23,11 +23,12 @@ final class ScreenBorderController {
             .sink { [weak self] enabled, thickness in self?.rebuild(enabled: enabled, thickness: thickness) }
             .store(in: &subscriptions)
 
-        AppSettings.shared.$borderOnAllScreens
+        AppSettings.shared.$borderHiddenDisplays
             .dropFirst()
-            .sink { [weak self] allScreens in
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
                 guard let self else { return }
-                rebuild(enabled: viewModel.isBorderEnabled, thickness: viewModel.borderThickness, allScreens: allScreens)
+                rebuild(enabled: viewModel.isBorderEnabled, thickness: viewModel.borderThickness)
             }
             .store(in: &subscriptions)
 
@@ -54,13 +55,13 @@ final class ScreenBorderController {
         }
     }
 
-    private func rebuild(enabled: Bool, thickness: Double, allScreens: Bool? = nil) {
+    private func rebuild(enabled: Bool, thickness: Double) {
         panels.forEach { $0.panel.orderOut(nil) }
         panels = []
         guard enabled else { return }
 
-        let all = allScreens ?? AppSettings.shared.borderOnAllScreens
-        for screen in all ? NSScreen.screens : Array(NSScreen.screens.prefix(1)) {
+        let hidden = AppSettings.shared.borderHiddenDisplays
+        for screen in NSScreen.screens where !hidden.contains(screen.displayKey) {
             let base = CGFloat(thickness) * pointsPerMillimetre(screen)
             let depth = (base * BorderEdgeView.maxGrowth).rounded(.up)
             let outline = BorderOutline(screen: screen)

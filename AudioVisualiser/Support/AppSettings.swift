@@ -1,5 +1,30 @@
+import AppKit
 import Combine
-import Foundation
+
+enum DisplayRole: String, CaseIterable, Identifiable {
+    case free, visualizer, lyrics
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .free: return "Free"
+        case .visualizer: return "Visualizer"
+        case .lyrics: return "Lyrics"
+        }
+    }
+}
+
+extension NSScreen {
+    /// Stays the same for a monitor across unplugging and restarts, unlike its display number.
+    var displayKey: String {
+        guard let number = deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+              let uuid = CGDisplayCreateUUIDFromDisplayID(number)?.takeRetainedValue(),
+              let text = CFUUIDCreateString(nil, uuid)
+        else { return localizedName }
+        return text as String
+    }
+}
 
 enum LyricStyle: String, CaseIterable, Identifiable {
     case burst, spotlight, marquee, splitFlap, orbit, typewriter, waveRider
@@ -58,9 +83,18 @@ final class AppSettings: ObservableObject {
     @Published var borderBrightness = (UserDefaults.standard.object(forKey: "screenBorderBrightness") as? Double) ?? 1 {
         didSet { save(borderBrightness, "screenBorderBrightness") }
     }
-    @Published var borderOnAllScreens = flag("screenBorderAllScreens", default: true) {
-        didSet { save(borderOnAllScreens, "screenBorderAllScreens") }
+    @Published var borderHiddenDisplays = initialBorderHiddenDisplays() {
+        didSet { save(borderHiddenDisplays.sorted(), "screenBorderHiddenDisplays") }
     }
+    @Published var displayRoles = dictionary("displayRoles") {
+        didSet { save(displayRoles, "displayRoles") }
+    }
+    /// A visualizer id per display; a missing entry follows the main window.
+    @Published var displayLooks = dictionary("displayLooks") {
+        didSet { save(displayLooks, "displayLooks") }
+    }
+    /// Never saved, so a restart can't cover a screen by surprise.
+    @Published var isShowRunning = false
     @Published var borderFadesWhenQuiet = flag("screenBorderFadesWhenQuiet", default: true) {
         didSet { save(borderFadesWhenQuiet, "screenBorderFadesWhenQuiet") }
     }
@@ -75,6 +109,21 @@ final class AppSettings: ObservableObject {
     }
     @Published var usesGlobalShortcuts = flag("globalShortcuts", default: true) {
         didSet { save(usesGlobalShortcuts, "globalShortcuts") }
+    }
+
+    func role(of display: String) -> DisplayRole { DisplayRole(rawValue: displayRoles[display] ?? "") ?? .free }
+
+    var hasAssignedDisplay: Bool { NSScreen.screens.contains { role(of: $0.displayKey) != .free } }
+
+    private static func dictionary(_ key: String) -> [String: String] {
+        UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:]
+    }
+
+    /// Carries over the old "main screen only" choice.
+    private static func initialBorderHiddenDisplays() -> Set<String> {
+        if let saved = UserDefaults.standard.stringArray(forKey: "screenBorderHiddenDisplays") { return Set(saved) }
+        guard !flag("screenBorderAllScreens", default: true) else { return [] }
+        return Set(NSScreen.screens.dropFirst().map(\.displayKey))
     }
 
     private static func stored(_ key: String) -> String? { UserDefaults.standard.string(forKey: key) }

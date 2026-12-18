@@ -55,13 +55,6 @@ struct BorderExtraControls: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        Picker("Screens", selection: $settings.borderOnAllScreens) {
-            Text("All").tag(true)
-            Text("Main").tag(false)
-        }
-        .pickerStyle(.segmented)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
         Toggle("Fade out when the music stops", isOn: $settings.borderFadesWhenQuiet)
             .toggleStyle(.switch)
     }
@@ -74,11 +67,6 @@ struct MacControls: View {
     @State private var loginError: String?
 
     var body: some View {
-        Divider()
-        Text("ON YOUR MAC")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
-
         Toggle("Mini disc in a corner", isOn: $settings.isDiscEnabled)
             .toggleStyle(.switch)
         if settings.isDiscEnabled {

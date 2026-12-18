@@ -5,7 +5,10 @@ import SwiftUI
 final class FullScreenWindowController: NSWindowController, NSWindowDelegate {
     private var escapeMonitor: Any?
 
+    private let nowPlaying: NowPlayingManager
+
     init(viewModel: VisualizerViewModel, nowPlaying: NowPlayingManager) {
+        self.nowPlaying = nowPlaying
         let screen = NSScreen.main
         let window = NSWindow(
             contentRect: screen?.frame ?? NSRect(x: 0, y: 0, width: 1280, height: 800),
@@ -50,12 +53,15 @@ final class FullScreenWindowController: NSWindowController, NSWindowDelegate {
     private func installEscapeMonitor() {
         guard escapeMonitor == nil else { return }
         escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            if event.keyCode == 53 {
-                self?.window?.toggleFullScreen(nil)
-                return nil
-            }
-            return event
+            MainActor.assumeIsolated { self?.handle(event) ?? false } ? nil : event
         }
+    }
+
+    private func handle(_ event: NSEvent) -> Bool {
+        guard let window, event.window === window, event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
+        guard event.keyCode == 53 || event.charactersIgnoringModifiers?.lowercased() == "f" else { return PlayerKeys.handle(event, nowPlaying) }
+        if !event.isARepeat { window.toggleFullScreen(nil) }
+        return true
     }
 
     private func removeEscapeMonitor() {

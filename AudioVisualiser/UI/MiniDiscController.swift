@@ -67,7 +67,7 @@ final class MiniDiscController {
 }
 
 /// The panel never becomes key, so buttons have to act on the very first click.
-private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 

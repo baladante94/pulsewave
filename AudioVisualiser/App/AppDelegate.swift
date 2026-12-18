@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cursorTimer: Timer?
     private var borderController: ScreenBorderController?
     private var discController: MiniDiscController?
+    private var showController: DisplayShowController?
     private var hotKeys: HotKeys?
     private var subscriptions: Set<AnyCancellable> = []
     private lazy var mainWindowController = MainWindowController(
@@ -35,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = menuBarController
         mainWindowController.show()
         borderController = ScreenBorderController(viewModel: viewModel, nowPlaying: nowPlayingManager)
+
+        showController = DisplayShowController(viewModel: viewModel, nowPlaying: nowPlayingManager)
 
         discController = MiniDiscController(viewModel: viewModel, nowPlaying: nowPlayingManager) { [weak self] in
             self?.showFullScreen()
@@ -61,7 +64,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private static func hideIdleCursorInFullScreen() {
-        guard NSApp.isActive, let window = NSApp.keyWindow, window.styleMask.contains(.fullScreen),
+        guard NSApp.isActive, let window = NSApp.keyWindow,
+              window.styleMask.contains(.fullScreen) || window is DisplayStageWindow,
               window.frame.contains(NSEvent.mouseLocation),
               CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .mouseMoved) > 2
         else { return }
@@ -75,11 +79,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func perform(_ action: HotKeys.Action) {
         switch action {
         case .fullScreen:
-            if let controller = fullScreenController, controller.isFullScreen { controller.leave() } else { showFullScreen() }
+            let settings = AppSettings.shared
+            if settings.isShowRunning || (fullScreenController?.isFullScreen != true && settings.hasAssignedDisplay) {
+                settings.isShowRunning.toggle()
+            } else if let controller = fullScreenController, controller.isFullScreen { controller.leave() } else { showFullScreen() }
         case .lyrics: viewModel.isLyricsEnabled.toggle()
         case .border: viewModel.isBorderEnabled.toggle()
         case .disc: AppSettings.shared.isDiscEnabled.toggle()
         case .shuffle: viewModel.shuffleLook()
+        case .displays:
+            if AppSettings.shared.hasAssignedDisplay { AppSettings.shared.isShowRunning.toggle() } else { showMainWindow() }
         }
     }
 

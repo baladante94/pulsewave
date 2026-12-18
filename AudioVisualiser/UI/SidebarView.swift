@@ -1,12 +1,59 @@
+import Combine
 import SwiftUI
+
+enum SidebarTab: String, CaseIterable, Identifiable {
+    case music = "Music", look = "Look", displays = "Displays", mac = "Mac"
+
+    var id: String { rawValue }
+}
+
+/// Fires when any saved look setting changes, but not for the audio itself, so the tabs can stay still while music plays.
+@MainActor
+final class SettingsTick: ObservableObject {
+    private var subscriptions: Set<AnyCancellable> = []
+
+    init(_ viewModel: VisualizerViewModel) {
+        let changes: [AnyPublisher<Void, Never>] = [
+            viewModel.$activeRenderer.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$colorTheme.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$isBorderEnabled.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$borderThickness.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$borderStyle.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$borderColors.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$isLyricsEnabled.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$lyricsScript.map { _ in }.eraseToAnyPublisher(),
+            viewModel.$lyricsOffset.map { _ in }.eraseToAnyPublisher()
+        ]
+        Publishers.MergeMany(changes)
+            .sink { [weak self] in self?.objectWillChange.send() }
+            .store(in: &subscriptions)
+    }
+}
+
+extension VisualizerViewModel {
+    func binding<Value>(_ path: ReferenceWritableKeyPath<VisualizerViewModel, Value>) -> Binding<Value> {
+        Binding(get: { self[keyPath: path] }, set: { self[keyPath: path] = $0 })
+    }
+}
 
 struct SidebarView: View {
     static let width: CGFloat = 300
 
-    @ObservedObject var viewModel: VisualizerViewModel
-    @ObservedObject var audioSourceManager: AudioSourceManager
-    @ObservedObject var menuBarController: MenuBarController
-    @ObservedObject var nowPlayingManager: NowPlayingManager
+    let viewModel: VisualizerViewModel
+    let audioSourceManager: AudioSourceManager
+    let menuBarController: MenuBarController
+    let nowPlayingManager: NowPlayingManager
+
+    @StateObject private var tick: SettingsTick
+    @AppStorage("sidebarTab") private var tab = SidebarTab.music
+
+    init(viewModel: VisualizerViewModel, audioSourceManager: AudioSourceManager, menuBarController: MenuBarController, nowPlayingManager: NowPlayingManager) {
+        self.viewModel = viewModel
+        self.audioSourceManager = audioSourceManager
+        self.menuBarController = menuBarController
+        self.nowPlayingManager = nowPlayingManager
+        _tick = StateObject(wrappedValue: SettingsTick(viewModel))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -19,51 +66,37 @@ struct SidebarView: View {
             .padding([.horizontal, .top], 14)
             .padding(.bottom, 10)
 
+            Picker("Section", selection: $tab) {
+                ForEach(SidebarTab.allCases) { tab in
+                    Text(tab.rawValue).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 14)
+            .padding(.bottom, 10)
+
+            Divider()
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    NowPlayingView(manager: nowPlayingManager)
-
-                    ControlsPanel(
-                        sourceKind: audioSourceManager.currentKind,
-                        activeRendererID: viewModel.activeRenderer.id,
-                        colorTheme: viewModel.colorTheme,
-                        lastError: audioSourceManager.lastError,
-                        isMenuBarEnabled: menuBarController.isEnabled,
-                        menuBarSize: menuBarController.size,
-                        menuBarColorTheme: menuBarController.colorTheme,
-                        isBorderEnabled: viewModel.isBorderEnabled,
-                        borderThickness: viewModel.borderThickness,
-                        borderStyle: viewModel.borderStyle,
-                        borderColors: viewModel.borderColors,
-                        isLyricsEnabled: viewModel.isLyricsEnabled,
-                        lyricsOffset: viewModel.lyricsOffset,
-                        lyricsScript: viewModel.lyricsScript,
-                        showsHeadings: true,
-                        renderers: viewModel.availableRenderers,
-                        sourceBinding: sourceBinding,
-                        rendererBinding: rendererBinding,
-                        colorThemeBinding: $viewModel.colorTheme,
-                        menuBarEnabledBinding: $menuBarController.isEnabled,
-                        menuBarSizeBinding: $menuBarController.size,
-                        menuBarColorThemeBinding: $menuBarController.colorTheme,
-                        borderEnabledBinding: $viewModel.isBorderEnabled,
-                        borderThicknessBinding: $viewModel.borderThickness,
-                        borderStyleBinding: $viewModel.borderStyle,
-                        borderColorsBinding: $viewModel.borderColors,
-                        lyricsEnabledBinding: $viewModel.isLyricsEnabled,
-                        lyricsOffsetBinding: $viewModel.lyricsOffset,
-                        lyricsScriptBinding: $viewModel.lyricsScript
-                    )
-                    .equatable()
-
-                    MacControls(viewModel: viewModel)
+                    switch tab {
+                    case .music:
+                        MusicTab(viewModel: viewModel, tick: tick, audioSourceManager: audioSourceManager, nowPlaying: nowPlayingManager)
+                    case .look:
+                        LookTab(viewModel: viewModel, tick: tick)
+                    case .displays:
+                        DisplaysTab(viewModel: viewModel, tick: tick)
+                    case .mac:
+                        MacTab(viewModel: viewModel, menuBarController: menuBarController)
+                    }
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
             }
 
             Divider()
-            Text("S sidebar  ·  L lyrics  ·  F full screen  ·  Esc exit")
+            Text("S sidebar  ·  L lyrics  ·  F full screen  ·  Space play")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -71,22 +104,6 @@ struct SidebarView: View {
         }
         .frame(width: Self.width)
         .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private var sourceBinding: Binding<AudioSourceKind> {
-        Binding(
-            get: { audioSourceManager.currentKind },
-            set: { newValue in
-                Task { await audioSourceManager.switchTo(newValue) }
-            }
-        )
-    }
-
-    private var rendererBinding: Binding<String> {
-        Binding(
-            get: { viewModel.activeRenderer.id },
-            set: { newValue in viewModel.selectRenderer(id: newValue) }
-        )
     }
 }
 

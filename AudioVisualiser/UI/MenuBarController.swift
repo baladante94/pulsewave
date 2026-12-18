@@ -90,6 +90,11 @@ final class MenuBarController: NSObject, ObservableObject {
         onOpenFullScreen()
     }
 
+    func toggleDisplayShowAndClosePopover() {
+        popover?.performClose(nil)
+        AppSettings.shared.isShowRunning.toggle()
+    }
+
     func showMainWindow() {
         popover?.performClose(nil)
         onOpenMainWindow()
@@ -212,8 +217,6 @@ final class MenuBarController: NSObject, ObservableObject {
 
         let content = NSHostingController(
             rootView: PopoverContentView(
-                viewModel: viewModel,
-                audioSourceManager: audioSourceManager,
                 menuBarController: self,
                 nowPlayingManager: nowPlayingManager
             )

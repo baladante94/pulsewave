@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- Sidebar reorganised into Music, Look, Displays and Mac tabs; each screen has one card for what it shows, its look and its border
+- The menu bar panel now holds just the music controls and the display start button
+- Display setup: choose lyrics, a visualizer or nothing for each monitor, with its own look
+- Screen border can be switched on or off per display
+- Music bar on every stage: track, previous, play, next, seek and volume, shown when the pointer moves
+- Previous now steps back in Music, including with shuffle on
+- F starts and leaves the display show too; Space and the arrow keys control playback
+
 ## 1.4.0 - 2026-12-05
 - New looks: Vinyl Deck, Kolam, Sound Mountains and Lantern Night
 - New Peak Bars style with old-school falling dashes

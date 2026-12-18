@@ -1,0 +1,156 @@
+import SwiftUI
+
+struct SectionTitle: View {
+    let text: String
+    var showsDivider = true
+
+    init(_ text: String, divider: Bool = true) {
+        self.text = text
+        showsDivider = divider
+    }
+
+    var body: some View {
+        if showsDivider { Divider() }
+        Text(text.uppercased())
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+    }
+}
+
+extension View {
+    func fillWidth() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct MusicTab: View {
+    let viewModel: VisualizerViewModel
+    @ObservedObject var tick: SettingsTick
+    @ObservedObject var audioSourceManager: AudioSourceManager
+    @ObservedObject var nowPlaying: NowPlayingManager
+
+    var body: some View {
+        NowPlayingView(manager: nowPlaying)
+
+        SectionTitle("Listen to", divider: false)
+        Picker("Source", selection: sourceBinding) {
+            ForEach(AudioSourceKind.allCases) { kind in
+                Text(kind.displayName).tag(kind)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fillWidth()
+        Text("System Audio hears whatever your Mac plays. Microphone hears the room.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+        if let error = audioSourceManager.lastError {
+            Text(error)
+                .font(.caption)
+                .foregroundStyle(.red)
+        }
+
+        SectionTitle("Lyric sync")
+        HStack(spacing: 8) {
+            Slider(value: viewModel.binding(\.lyricsOffset), in: -3...3, step: 0.1) {
+                Text("Sync")
+            }
+            Text("\(viewModel.lyricsOffset, specifier: "%+.1f") s")
+                .font(.caption)
+                .monospacedDigit()
+        }
+        .fillWidth()
+        Text("Slide if the words arrive early or late, for example on slow headphones.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var sourceBinding: Binding<AudioSourceKind> {
+        Binding(
+            get: { audioSourceManager.currentKind },
+            set: { newValue in Task { await audioSourceManager.switchTo(newValue) } }
+        )
+    }
+}
+
+struct LookTab: View {
+    let viewModel: VisualizerViewModel
+    @ObservedObject var tick: SettingsTick
+
+    var body: some View {
+        SectionTitle("Visualizer", divider: false)
+        Picker("Style", selection: Binding(get: { viewModel.activeRenderer.id }, set: { viewModel.selectRenderer(id: $0) })) {
+            ForEach(viewModel.availableRenderers, id: \.id) { renderer in
+                Text(renderer.displayName).tag(renderer.id)
+            }
+        }
+        .pickerStyle(.menu)
+        .fillWidth()
+
+        Picker("Colors", selection: viewModel.binding(\.colorTheme)) {
+            ForEach(ColorTheme.allCases) { theme in
+                Text(theme.displayName).tag(theme)
+            }
+        }
+        .pickerStyle(.menu)
+        .fillWidth()
+
+        ShuffleControl()
+
+        SectionTitle("Lyrics")
+        LyricStyleControl()
+
+        Picker("Lyrics language", selection: viewModel.binding(\.lyricsScript)) {
+            ForEach(LyricsScript.allCases) { script in
+                Text(script.displayName).tag(script)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fillWidth()
+        .help("English shows the words in English letters, it does not translate them")
+
+        Text("Lyrics come from lrclib.net. Pick which screens show them in Displays.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct MacTab: View {
+    let viewModel: VisualizerViewModel
+    @ObservedObject var menuBarController: MenuBarController
+
+    var body: some View {
+        SectionTitle("Menu bar", divider: false)
+        Toggle("Show in menu bar", isOn: $menuBarController.isEnabled)
+            .toggleStyle(.switch)
+
+        if menuBarController.isEnabled {
+            Picker("Menu Bar Size", selection: $menuBarController.size) {
+                ForEach(MenuBarVisualizerSize.allCases) { size in
+                    Text(size.displayName).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fillWidth()
+
+            MenuBarStyleControl()
+
+            Picker("Menu Bar Colors", selection: $menuBarController.colorTheme) {
+                ForEach(ColorTheme.allCases) { theme in
+                    Text(theme.displayName).tag(theme)
+                }
+            }
+            .pickerStyle(.menu)
+            .fillWidth()
+        }
+
+        SectionTitle("On your Mac")
+        MacControls(viewModel: viewModel)
+    }
+}

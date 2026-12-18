@@ -4,7 +4,7 @@ import Carbon.HIToolbox
 @MainActor
 final class HotKeys {
     enum Action: UInt32, CaseIterable {
-        case fullScreen = 1, lyrics, border, disc, shuffle
+        case fullScreen = 1, lyrics, border, disc, shuffle, displays
 
         var keyCode: Int {
             switch self {
@@ -13,11 +13,12 @@ final class HotKeys {
             case .border: return kVK_ANSI_B
             case .disc: return kVK_ANSI_D
             case .shuffle: return kVK_ANSI_S
+            case .displays: return kVK_ANSI_P
             }
         }
     }
 
-    static let summary = "⌃⌥⌘ with F full screen, L lyrics, B border, D disc, S surprise me"
+    static let summary = "⌃⌥⌘ with F full screen, L lyrics, B border, D disc, S surprise me, P play on displays"
 
     private var references: [EventHotKeyRef] = []
     private var handler: EventHandlerRef?
