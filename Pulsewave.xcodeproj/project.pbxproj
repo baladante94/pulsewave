@@ -10,6 +10,7 @@
 		00EE8F422DCB69A10AB8C9CA /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71173C3BA15BA19F6436B2C8 /* LyricsView.swift */; };
 		0F96B7D819FBEB3FBBA89C3B /* ExtraControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA08A8C7A2426F5A603F41FD /* ExtraControls.swift */; };
 		15135698E3E2F81F2CA15A99 /* VisualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A440351240A0689174B00D1 /* VisualizerView.swift */; };
+		16FC02F6BE922562AF3B2B56 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B82CDC197FFA2FF2BF4041AC /* Sparkle */; };
 		1B64670B31461C4140C28EE2 /* LanternRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C24E55EDD557D67135065F /* LanternRenderer.swift */; };
 		20547B6F310FD504BBFC126A /* LyricsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6D9C25E69AFDDCF7D4A99B /* LyricsStore.swift */; };
 		207181170883029971E24B57 /* KolamRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F3FE37B91BDA2E68BBC9FD /* KolamRenderer.swift */; };
@@ -65,6 +66,7 @@
 		F520E793A089E36B5291E522 /* TrippyRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4436120AA361B9B4386F830B /* TrippyRenderer.swift */; };
 		F63BCCD737796400F4032B72 /* AudioSourceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F523807BADA006309CC7606 /* AudioSourceManager.swift */; };
 		F84C80369068E50AC6A7D704 /* LyricStyleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BDF71997762DAAF480DB35 /* LyricStyleViews.swift */; };
+		FED15923B04D556C00BC9506 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88248BCAB9C6B20D6654774C /* Updater.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -103,6 +105,7 @@
 		7E8C6B0BBFBEFFDCCD774EFC /* DisplayControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayControls.swift; sourceTree = "<group>"; };
 		83E4B2420CA759B00E9C317D /* PopoverContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverContentView.swift; sourceTree = "<group>"; };
 		858C32D16A81BAE1536EE502 /* MenuBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarController.swift; sourceTree = "<group>"; };
+		88248BCAB9C6B20D6654774C /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		98D2A3EB01B7E6282FC0F1DD /* DotGridRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotGridRenderer.swift; sourceTree = "<group>"; };
 		9B6D9C25E69AFDDCF7D4A99B /* LyricsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsStore.swift; sourceTree = "<group>"; };
 		A269D5A4B32D6948835903ED /* FullScreenApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullScreenApps.swift; sourceTree = "<group>"; };
@@ -130,6 +133,17 @@
 		F330883FB7DA6C9ADFE2AD65 /* BeatDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatDetector.swift; sourceTree = "<group>"; };
 		FFC8747E9B82D2902295E820 /* SpectrumBarsRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumBarsRenderer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5F992AFFDD1A4A652A1F0174 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				16FC02F6BE922562AF3B2B56 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		02132459A283362BE0893502 /* Analysis */ = {
@@ -259,6 +273,7 @@
 			children = (
 				B30997F3DA4982B292AB8EF2 /* AppDelegate.swift */,
 				311F95C6E68D126F16A1C333 /* PulsewaveApp.swift */,
+				88248BCAB9C6B20D6654774C /* Updater.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -280,6 +295,7 @@
 			buildPhases = (
 				BE41D8875A6694DD1800F1A2 /* Sources */,
 				1C46D67826ED91CAAF1D5AA0 /* Resources */,
+				5F992AFFDD1A4A652A1F0174 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -287,6 +303,7 @@
 			);
 			name = Pulsewave;
 			packageProductDependencies = (
+				B82CDC197FFA2FF2BF4041AC /* Sparkle */,
 			);
 			productName = Pulsewave;
 			productReference = 759DD6836991F3FCDE86104E /* Pulsewave.app */;
@@ -315,6 +332,9 @@
 			);
 			mainGroup = 29286A38FB6DDDA85A0F30BE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1F997338C470CEE64B502657 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = ADF2A6E3F7B6C27A2EAEDB68 /* Products */;
 			projectDirPath = "";
@@ -393,6 +413,7 @@
 				DB9DEB6F8E2F2B3E5DECD4BC /* SystemAudioTapSource.swift in Sources */,
 				ECE4ED8C354157C7AF157ED4 /* TrackFeed.swift in Sources */,
 				F520E793A089E36B5291E522 /* TrippyRenderer.swift in Sources */,
+				FED15923B04D556C00BC9506 /* Updater.swift in Sources */,
 				C0A5C3F451ABCE7B0306F242 /* VinylDeckRenderer.swift in Sources */,
 				4BC8C4FFEB1E6C87264A1A63 /* VisualizerRenderer.swift in Sources */,
 				15135698E3E2F81F2CA15A99 /* VisualizerView.swift in Sources */,
@@ -585,6 +606,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1F997338C470CEE64B502657 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B82CDC197FFA2FF2BF4041AC /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F997338C470CEE64B502657 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 9D38A7619BE5840EB2B6E91C /* Project object */;
 }

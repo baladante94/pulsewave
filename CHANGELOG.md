@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 - 2026-12-23
+- Pulsewave now tells you when a new version is out and installs it for you
+- Updates section in the Mac tab: check once a day, install automatically, or check now
+
 ## 1.5.0 - 2026-12-18
 - Sidebar reorganised into Music, Look, Displays and Mac tabs; each screen has one card for what it shows, its look and its border
 - The menu bar panel now holds just the music controls and the display start button

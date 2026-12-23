@@ -9,12 +9,18 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "15.0"
     CODE_SIGN_STYLE: Automatic
     ENABLE_HARDENED_RUNTIME: YES
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.1
 targets:
   Pulsewave:
     type: application
     platform: macOS
     sources:
       - path: AudioVisualiser
+    dependencies:
+      - package: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bala.Pulsewave
@@ -27,16 +33,21 @@ targets:
       path: AudioVisualiser/Support/Info.plist
       properties:
         CFBundleDisplayName: Pulsewave
-        CFBundleShortVersionString: "1.5.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "1.6.0"
+        CFBundleVersion: "7"
         NSMicrophoneUsageDescription: "Pulsewave uses the microphone to analyze audio and drive the visualizer."
         NSAudioCaptureUsageDescription: "Pulsewave captures system audio playback to drive the visualizer in real time."
         NSAppleEventsUsageDescription: "Pulsewave reads the current track from Music, Spotify and your browser to show what is playing."
         LSApplicationCategoryType: "public.app-category.music"
         LSUIElement: false
         NSHumanReadableCopyright: ""
+        SUFeedURL: "https://github.com/baladante94/pulsewave/releases/latest/download/appcast.xml"
+        SUPublicEDKey: "W51P0l1s2cz3HO3hxA8fMCdhhfqHDiwstYQRCIptBp4="
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
     entitlements:
       path: AudioVisualiser/Support/Pulsewave.entitlements
       properties:
         com.apple.security.app-sandbox: false
         com.apple.security.automation.apple-events: true
+        com.apple.security.cs.disable-library-validation: true

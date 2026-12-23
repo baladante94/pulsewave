@@ -8,6 +8,7 @@ struct PulsewaveApp: App {
         Settings {
             EmptyView()
         }
+        .restorationBehavior(.disabled)
         .commands {
             CommandGroup(after: .windowArrangement) {
                 Button("Enter Full Screen Visualizer") {

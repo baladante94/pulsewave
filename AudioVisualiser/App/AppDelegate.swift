@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        _ = Updater.shared
         _ = menuBarController
         mainWindowController.show()
         borderController = ScreenBorderController(viewModel: viewModel, nowPlaying: nowPlayingManager)
@@ -70,6 +71,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
               CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .mouseMoved) > 2
         else { return }
         NSCursor.setHiddenUntilMouseMoves(true)
+    }
+
+    // Returning false stops SwiftUI opening its empty Settings window, as it does after an update relaunch
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMainWindow()
+        return false
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

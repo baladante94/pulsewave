@@ -152,5 +152,27 @@ struct MacTab: View {
 
         SectionTitle("On your Mac")
         MacControls(viewModel: viewModel)
+
+        SectionTitle("Updates")
+        UpdateControls()
+    }
+}
+
+struct UpdateControls: View {
+    @ObservedObject private var updater = Updater.shared
+
+    var body: some View {
+        Toggle("Check once a day", isOn: $updater.checksAutomatically)
+            .toggleStyle(.switch)
+        Toggle("Install updates automatically", isOn: $updater.installsAutomatically)
+            .toggleStyle(.switch)
+            .disabled(!updater.checksAutomatically)
+        HStack {
+            Button("Check Now") { updater.check() }
+            Spacer()
+            Text("Version \(updater.version)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 }
