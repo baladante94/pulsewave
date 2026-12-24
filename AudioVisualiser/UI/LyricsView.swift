@@ -14,7 +14,8 @@ struct LyricsView: View {
     var body: some View {
         GeometryReader { geometry in
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { _ in
-                stage(size: geometry.size)
+                // Flattened here, or the glow is left to the window server and holds up frames on every display.
+                stage(size: geometry.size).drawingGroup(opaque: true)
             }
         }
         .background(Color.black)

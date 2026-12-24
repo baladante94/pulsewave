@@ -3,6 +3,7 @@ import AVFoundation
 
 final class AudioAnalyzer {
     private let fftSize: Int
+    private let tempo = TempoTracker()
     private let log2n: vDSP_Length
     private let fftSetup: FFTSetup
     private let bandCount: Int
@@ -37,22 +38,38 @@ final class AudioAnalyzer {
     }
 
     func process(buffer: AVAudioPCMBuffer, time: AVAudioTime) {
+        // The buffer only borrows the system's memory, so its samples are taken before returning.
+        let samples = Self.mono(buffer)
+        let rate = buffer.format.sampleRate
         queue.async { [weak self] in
-            self?.processInternal(buffer: buffer)
+            self?.processInternal(samples: samples, rate: rate, time: time)
         }
     }
 
-    private func processInternal(buffer: AVAudioPCMBuffer) {
-        guard let channelData = buffer.floatChannelData else { return }
-        sampleRate = buffer.format.sampleRate
-        let frameCount = Int(buffer.frameLength)
-        let samples = Array(UnsafeBufferPointer(start: channelData[0], count: frameCount))
+    /// System audio arrives with left and right interleaved, the microphone with one list per channel.
+    private static func mono(_ buffer: AVAudioPCMBuffer) -> [Float] {
+        guard let data = buffer.floatChannelData else { return [] }
+        let channels = Int(buffer.format.channelCount), stride = buffer.stride
+        return (0..<Int(buffer.frameLength)).map { frame in
+            var sum: Float = 0
+            for channel in 0..<channels { sum += data[channel][frame * stride] }
+            return sum / Float(channels)
+        }
+    }
+
+    private func processInternal(samples: [Float], rate: Double, time: AVAudioTime) {
+        guard !samples.isEmpty else { return }
+        sampleRate = rate
         ringBuffer.append(contentsOf: samples)
+        let length = Double(samples.count) / sampleRate
+        let start = time.isHostTimeValid ? AVAudioTime.seconds(forHostTime: time.hostTime) : ProcessInfo.processInfo.systemUptime - length
+        tempo.process(samples, rate: sampleRate, startingAt: start)
 
         while ringBuffer.count >= fftSize {
             let windowSamples = Array(ringBuffer.prefix(fftSize))
             ringBuffer.removeFirst(fftSize / 2)
-            let result = analyze(samples: windowSamples)
+            var result = analyze(samples: windowSamples)
+            result.beatClock = tempo.clock
             DispatchQueue.main.async { [weak self] in
                 self?.onResult?(result)
             }

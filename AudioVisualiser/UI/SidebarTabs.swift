@@ -79,6 +79,7 @@ struct MusicTab: View {
 struct LookTab: View {
     let viewModel: VisualizerViewModel
     @ObservedObject var tick: SettingsTick
+    @AppStorage(PalacePalette.key) private var palaceColors = PalacePalette.everChanging
 
     var body: some View {
         SectionTitle("Visualizer", divider: false)
@@ -97,6 +98,17 @@ struct LookTab: View {
         }
         .pickerStyle(.menu)
         .fillWidth()
+
+        if viewModel.activeRenderer.id == "shiftingpalace" || AppSettings.shared.displayLooks.values.contains("shiftingpalace") {
+            Picker("Palace colors", selection: $palaceColors) {
+                ForEach(PalacePalette.allCases) { palette in
+                    Text(palette.displayName).tag(palette)
+                }
+            }
+            .pickerStyle(.menu)
+            .fillWidth()
+            .help("Ever-Changing brings new colors each time the palace turns")
+        }
 
         ShuffleControl()
 

@@ -9,6 +9,8 @@ struct VisualizerView: View {
         let active = renderer ?? viewModel.activeRenderer
         if let multiverse = active as? MultiverseRenderer {
             MultiverseView(viewModel: viewModel, renderer: multiverse)
+        } else if let halo = active as? HaloPassRenderer {
+            HaloPassView(viewModel: viewModel, renderer: halo).id(halo.id)
         } else {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { _ in
                 Canvas { context, size in

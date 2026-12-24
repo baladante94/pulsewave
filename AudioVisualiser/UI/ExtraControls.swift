@@ -103,7 +103,7 @@ struct MacControls: View {
         Button("Save wallpaper of this look") {
             Snapshot.save(viewModel)
         }
-        .help("Saves a 4K picture to Pictures. Not available for Multiverse Jump.")
+        .help("Saves a 4K picture to Pictures. Not available for looks drawn on the GPU, such as Multiverse Jump or Halo Pass.")
     }
 
     private var loginBinding: Binding<Bool> {

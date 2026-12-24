@@ -58,6 +58,9 @@ final class VisualizerViewModel: ObservableObject {
     static func makeRenderers() -> [VisualizerRenderer] {
         [
             MultiverseRenderer(),
+            HaloPassRenderer(),
+            HaloPassRenderer(scene: .tunnel),
+            HaloPassRenderer(scene: .palace),
             TrippyRenderer(),
             SpectrumBarsRenderer(),
             SpectrumBarsRenderer(showsPeaks: true),
@@ -84,6 +87,8 @@ final class VisualizerViewModel: ObservableObject {
     private var previousRaw: [Float] = []
     private var beatPulse: Float = 0
     private var phase: Double = 0
+    private var outputLatency = 0.0
+    private var sinceLatency = 0
 
     init(audioSourceManager: AudioSourceManager) {
         self.audioSourceManager = audioSourceManager
@@ -173,6 +178,9 @@ final class VisualizerViewModel: ObservableObject {
         smoothed.phase = phase
         smoothed.snarePulse = snarePulse
         smoothed.melody = melody
+        if sinceLatency == 0 { outputLatency = OutputLatency.seconds() }
+        sinceLatency = (sinceLatency + 1) % 200
+        smoothed.beatClock?.anchor += outputLatency
 
         // Skip the publish once audio has fully decayed to silence and stayed there --
         // otherwise the UI keeps re-rendering ~40x/sec forever even with nothing to show.

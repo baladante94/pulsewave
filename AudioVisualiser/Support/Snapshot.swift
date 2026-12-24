@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Saves the current look as a 4K wallpaper in Pictures. The GPU-drawn Multiverse can't be captured this way.
+/// Saves the current look as a 4K wallpaper in Pictures. The GPU-drawn looks can't be captured this way.
 @MainActor
 enum Snapshot {
     static func save(_ viewModel: VisualizerViewModel) {
