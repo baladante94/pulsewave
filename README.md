@@ -2,10 +2,11 @@
 
 A real-time audio visualizer for macOS. It listens to your system audio (or microphone) and draws it in the app window, full screen, and live in your menu bar.
 
-> **Flashing lights warning:** the visuals, Multiverse Jump especially, flash, shake and pulse intensely with the music. Do not use them if you or anyone watching has photosensitive epilepsy or is sensitive to flashing images.
+> **Flashing lights warning:** the visuals, Multiverse Jump and Shifting Palace especially, flash, shake and pulse intensely with the music. Do not use them if you or anyone watching has photosensitive epilepsy or is sensitive to flashing images.
 
 ## Features
-- Twelve looks, including Peak Bars, Multiverse Jump, the Trippy Tunnel kaleidoscope, Kolam, Vinyl Deck, Sound Mountains and Lantern Night
+- Fifteen looks, including Peak Bars, Multiverse Jump, the Trippy Tunnel kaleidoscope, Kolam, Vinyl Deck, Sound Mountains and Lantern Night
+- Shifting Palace: an endless fall through an ever-changing castle that swings on the beat, in ten color choices
 - Seven lyric styles: Burst, Spotlight Focus, Cinema Marquee, Departure Board, Word Orbit, Typewriter and Wave Rider
 - Optional new look and lyric style for every song
 - 20 colour themes, set separately for the app and the menu bar
@@ -48,7 +49,7 @@ From any app, hold Control, Option and Command:
 Lyrics mode works with Music and Spotify and uses [lrclib.net](https://lrclib.net), a community database. While it is on, the song title and artist are sent there. Not every song has synced lyrics, and the timing of words within a line is estimated. English shows the words in English letters, it does not translate them.
 
 ## Install
-1. Download `Pulsewave-1.6.0.dmg` from the [latest release](../../releases/latest)
+1. Download `Pulsewave-1.7.0.dmg` from the [latest release](../../releases/latest)
 2. Drag Pulsewave to Applications
 3. The app is not notarized, so the first time, right-click Pulsewave and choose Open, then Open again. If macOS still blocks it, run:
    ```

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 - 2026-12-24
+- New look, Shifting Palace: an endless fall through a castle that never stops rearranging, swinging left and right with the beat, with ravens and a lantern runner
+- Every so often the runner stops in mid-air, the camera moves in, and the whole palace turns to open a new way down
+- Ten Palace color choices, including Ever-Changing, which brings new colors at every turn
+- New look, Halo Pass: a flight over a glowing ring of spikes, with orbs around it
+- New look, Sound Tunnel: a ride through a tunnel shaped by the music
+- The new looks follow the tempo of the song, so they move on the beat, and draw at your screen's full refresh rate
+- Stereo sound is now read in full, so every look follows the music more closely
+- Lyrics on one screen no longer slow down the visualizer on another
+
 ## 1.6.0 - 2026-12-23
 - Pulsewave now tells you when a new version is out and installs it for you
 - Updates section in the Mac tab: check once a day, install automatically, or check now
