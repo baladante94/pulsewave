@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.2 - 2026-12-26
+- Fixed Microphone: macOS never asked for access, so it could not be used
+- Microphone visuals are smooth, instead of moving in jumps
+- If the microphone is refused or missing, Pulsewave keeps listening to System Audio instead of going still, and says why
+- New installs start with System Audio
+
 ## 1.7.1 - 2026-12-26
 - The screen border now stays visible over full-screen apps. To hide it there, turn off Show over full-screen apps in the Displays tab
 - New Visual sync slider in the Music tab: hold the visuals back to match Bluetooth headphones, remembered for each output

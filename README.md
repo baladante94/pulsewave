@@ -50,7 +50,7 @@ From any app, hold Control, Option and Command:
 Lyrics mode works with Music and Spotify and uses [lrclib.net](https://lrclib.net), a community database. While it is on, the song title and artist are sent there. Not every song has synced lyrics, and the timing of words within a line is estimated. English shows the words in English letters, it does not translate them.
 
 ## Install
-1. Download `Pulsewave-1.7.1.dmg` from the [latest release](../../releases/latest)
+1. Download `Pulsewave-1.7.2.dmg` from the [latest release](../../releases/latest)
 2. Drag Pulsewave to Applications
 3. The app is not notarized, so the first time, right-click Pulsewave and choose Open, then Open again. If macOS still blocks it, run:
    ```
