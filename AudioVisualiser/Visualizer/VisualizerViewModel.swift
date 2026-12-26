@@ -87,7 +87,7 @@ final class VisualizerViewModel: ObservableObject {
     private var previousRaw: [Float] = []
     private var beatPulse: Float = 0
     private var phase: Double = 0
-    private var outputLatency = 0.0
+    private var delayed = FrameDelay<AnalysisResult>()
     private var sinceLatency = 0
 
     init(audioSourceManager: AudioSourceManager) {
@@ -178,9 +178,10 @@ final class VisualizerViewModel: ObservableObject {
         smoothed.phase = phase
         smoothed.snarePulse = snarePulse
         smoothed.melody = melody
-        if sinceLatency == 0 { outputLatency = OutputLatency.seconds() }
+        let output = OutputDelay.shared
+        if sinceLatency == 0 { output.refresh() }
         sinceLatency = (sinceLatency + 1) % 200
-        smoothed.beatClock?.anchor += outputLatency
+        smoothed.beatClock?.anchor += output.beatShift
 
         // Skip the publish once audio has fully decayed to silence and stayed there --
         // otherwise the UI keeps re-rendering ~40x/sec forever even with nothing to show.
@@ -189,6 +190,17 @@ final class VisualizerViewModel: ObservableObject {
             return
         }
         wasSilent = isSilent
-        smoothedResult = smoothed
+
+        // The microphone hears the room, so its sound is never ahead of the listener.
+        let hold = audioSourceManager.currentKind == .systemAudio ? output.seconds : 0
+        delayed.add(smoothed, due: ProcessInfo.processInfo.systemUptime + hold)
+        showDueFrames()
+        if hold > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + hold) { [weak self] in self?.showDueFrames() }
+        }
+    }
+
+    private func showDueFrames() {
+        for frame in delayed.take(at: ProcessInfo.processInfo.systemUptime) { smoothedResult = frame }
     }
 }

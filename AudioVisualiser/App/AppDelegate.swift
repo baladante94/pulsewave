@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         nowPlayingManager: nowPlayingManager,
         onVisibilityChange: { [weak self] visible in
             NSApp.setActivationPolicy(visible ? .regular : .accessory)
+            self?.menuBarController.isMainWindowOpen = visible
         }
     )
 

@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 
 enum SidebarTab: String, CaseIterable, Identifiable {
-    case music = "Music", look = "Look", displays = "Displays", mac = "Mac"
+    case music = "Music", look = "Look", displays = "Displays", mac = "Mac", about = "About"
 
     var id: String { rawValue }
 }
@@ -37,7 +37,7 @@ extension VisualizerViewModel {
 }
 
 struct SidebarView: View {
-    static let width: CGFloat = 300
+    static let width: CGFloat = 330
 
     let viewModel: VisualizerViewModel
     let audioSourceManager: AudioSourceManager
@@ -89,6 +89,8 @@ struct SidebarView: View {
                         DisplaysTab(viewModel: viewModel, tick: tick)
                     case .mac:
                         MacTab(viewModel: viewModel, menuBarController: menuBarController)
+                    case .about:
+                        AboutTab()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00EE8F422DCB69A10AB8C9CA /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71173C3BA15BA19F6436B2C8 /* LyricsView.swift */; };
+		01452A7EFCF494D809F53AFB /* FrameDelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C66F2A82652B0DF0ED75C75E /* FrameDelay.swift */; };
 		07A81695CFA5FA3583002515 /* PalaceShader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2908C85B7B42591E587945 /* PalaceShader.swift */; };
 		0F96B7D819FBEB3FBBA89C3B /* ExtraControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA08A8C7A2426F5A603F41FD /* ExtraControls.swift */; };
 		15135698E3E2F81F2CA15A99 /* VisualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A440351240A0689174B00D1 /* VisualizerView.swift */; };
@@ -23,13 +24,13 @@
 		3519EDEBA93D03DE5866B4AE /* SpectrumBarsRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC8747E9B82D2902295E820 /* SpectrumBarsRenderer.swift */; };
 		3556C6E7E8ED0C254C7C347E /* MultiverseRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C749C63B93AC1155C412234C /* MultiverseRenderer.swift */; };
 		3997F3B012F35C6E76E9A0B6 /* MusicBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C4B5198519200915AB4601 /* MusicBar.swift */; };
+		408D04498082D0111ED88DA4 /* OutputDelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F600244F30BFB45619017EB4 /* OutputDelay.swift */; };
 		43C1DB50E2A0F8C0169B8FEC /* NowPlayingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E7BAE4F428393304544624 /* NowPlayingManager.swift */; };
 		44CC51EF85F187299AB8E579 /* DotGridRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D2A3EB01B7E6282FC0F1DD /* DotGridRenderer.swift */; };
 		472D24F8E139B3B1F9DD9E42 /* ColorTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB277EEDC1CF60805443EC80 /* ColorTheme.swift */; };
 		483F1E33966902FDB6250C46 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30997F3DA4982B292AB8EF2 /* AppDelegate.swift */; };
 		4BC8C4FFEB1E6C87264A1A63 /* VisualizerRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17AE67172B6E98A49E5E3FA /* VisualizerRenderer.swift */; };
 		4D5E8F7FE48B34A657253A41 /* ArtworkPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5552CC24DAE875B60AEBACF2 /* ArtworkPalette.swift */; };
-		4D96CEE0434D016B3DF42881 /* OutputLatency.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E06FAC25B2A40C1B78F3335 /* OutputLatency.swift */; };
 		50D121180C13435DC1997B12 /* FullScreenWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2BE9EFF2E0A0D0F44AF5953 /* FullScreenWindowController.swift */; };
 		547388876971160E56260928 /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C9C8294A04DF85DB964FC50 /* HotKeys.swift */; };
 		6034AD99BFADD92824DE5D39 /* WaveformRibbonRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC44D1494142EA6C0BF786D /* WaveformRibbonRenderer.swift */; };
@@ -80,7 +81,6 @@
 /* Begin PBXFileReference section */
 		0758903E55B609935E610CA8 /* MiniDiscController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniDiscController.swift; sourceTree = "<group>"; };
 		08877BA60723E99CA1367E4E /* PalaceMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalaceMotion.swift; sourceTree = "<group>"; };
-		0E06FAC25B2A40C1B78F3335 /* OutputLatency.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputLatency.swift; sourceTree = "<group>"; };
 		10C763AFA24A9D90E1268432 /* TrackFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackFeed.swift; sourceTree = "<group>"; };
 		161E7146F35894DF6FF575A6 /* RidgelineRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidgelineRenderer.swift; sourceTree = "<group>"; };
 		1D719955EC3FEC6F957D1A04 /* VisualizerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualizerViewModel.swift; sourceTree = "<group>"; };
@@ -130,6 +130,7 @@
 		C2939E352C76D29F4BE9DC3F /* MultiverseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiverseView.swift; sourceTree = "<group>"; };
 		C2EF8FAE2883EC9B7E290D15 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 		C31752FECB8B242A6D4E9D32 /* PalacePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalacePalette.swift; sourceTree = "<group>"; };
+		C66F2A82652B0DF0ED75C75E /* FrameDelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameDelay.swift; sourceTree = "<group>"; };
 		C6CA0EEC30F24B5435D3085A /* Pulsewave.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pulsewave.entitlements; sourceTree = "<group>"; };
 		C6D3AE9F18B44E15D29A00DD /* MirrorBarsRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorBarsRenderer.swift; sourceTree = "<group>"; };
 		C749C63B93AC1155C412234C /* MultiverseRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiverseRenderer.swift; sourceTree = "<group>"; };
@@ -146,6 +147,7 @@
 		F11FD6F7790ECF53FA5CF240 /* RadialPulseRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadialPulseRenderer.swift; sourceTree = "<group>"; };
 		F24BA15405F566E98D7BBA16 /* DisplayShow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayShow.swift; sourceTree = "<group>"; };
 		F330883FB7DA6C9ADFE2AD65 /* BeatDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatDetector.swift; sourceTree = "<group>"; };
+		F600244F30BFB45619017EB4 /* OutputDelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputDelay.swift; sourceTree = "<group>"; };
 		F7D117DB93D900EA3D910374 /* HaloPassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HaloPassView.swift; sourceTree = "<group>"; };
 		FFC8747E9B82D2902295E820 /* SpectrumBarsRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumBarsRenderer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -229,7 +231,7 @@
 				D3952CC42AB22B654341706C /* AudioSource.swift */,
 				3F523807BADA006309CC7606 /* AudioSourceManager.swift */,
 				DFD3C0B770C70E244898CC12 /* MicrophoneSource.swift */,
-				0E06FAC25B2A40C1B78F3335 /* OutputLatency.swift */,
+				F600244F30BFB45619017EB4 /* OutputDelay.swift */,
 				25A45F5E8828043A6E24F885 /* SystemAudioTapSource.swift */,
 			);
 			path = Audio;
@@ -240,6 +242,7 @@
 			children = (
 				EB277EEDC1CF60805443EC80 /* ColorTheme.swift */,
 				98D2A3EB01B7E6282FC0F1DD /* DotGridRenderer.swift */,
+				C66F2A82652B0DF0ED75C75E /* FrameDelay.swift */,
 				4B812C5EAA9CB4DC531CE975 /* HaloPassRenderer.swift */,
 				36AA51F3A1502AE27EEC9CB0 /* HaloPassShader.swift */,
 				D0F3FE37B91BDA2E68BBC9FD /* KolamRenderer.swift */,
@@ -404,6 +407,7 @@
 				7160A4FD2742EF42377609A7 /* DisplayShow.swift in Sources */,
 				44CC51EF85F187299AB8E579 /* DotGridRenderer.swift in Sources */,
 				0F96B7D819FBEB3FBBA89C3B /* ExtraControls.swift in Sources */,
+				01452A7EFCF494D809F53AFB /* FrameDelay.swift in Sources */,
 				D995794D84ECEE0659B24322 /* FullScreenApps.swift in Sources */,
 				50D121180C13435DC1997B12 /* FullScreenWindowController.swift in Sources */,
 				34E077A565B15D7D867DC564 /* HaloPassRenderer.swift in Sources */,
@@ -426,7 +430,7 @@
 				3997F3B012F35C6E76E9A0B6 /* MusicBar.swift in Sources */,
 				43C1DB50E2A0F8C0169B8FEC /* NowPlayingManager.swift in Sources */,
 				C2A703C63C14D88815339BAA /* NowPlayingView.swift in Sources */,
-				4D96CEE0434D016B3DF42881 /* OutputLatency.swift in Sources */,
+				408D04498082D0111ED88DA4 /* OutputDelay.swift in Sources */,
 				DBBCED5880FE8BBEBC617316 /* PalaceMotion.swift in Sources */,
 				D3DFF006E1404382534BF5F8 /* PalacePalette.swift in Sources */,
 				07A81695CFA5FA3583002515 /* PalaceShader.swift in Sources */,

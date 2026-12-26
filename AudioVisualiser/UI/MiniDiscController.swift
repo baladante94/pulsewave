@@ -59,7 +59,7 @@ final class MiniDiscController {
 
     private func stepAsideIfCovered() {
         guard let panel, let screen = NSScreen.screens.first else { return }
-        let hide = AppSettings.shared.stepsAsideForFullScreen && FullScreenApps.coveredScreens().contains(screen)
+        let hide = AppSettings.shared.discStepsAsideForFullScreen && FullScreenApps.coveredScreens().contains(screen)
         if hide == panel.isVisible {
             if hide { panel.orderOut(nil) } else { panel.orderFrontRegardless() }
         }

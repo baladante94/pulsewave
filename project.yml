@@ -33,8 +33,8 @@ targets:
       path: AudioVisualiser/Support/Info.plist
       properties:
         CFBundleDisplayName: Pulsewave
-        CFBundleShortVersionString: "1.7.0"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "1.7.1"
+        CFBundleVersion: "9"
         NSMicrophoneUsageDescription: "Pulsewave uses the microphone to analyze audio and drive the visualizer."
         NSAudioCaptureUsageDescription: "Pulsewave captures system audio playback to drive the visualizer in real time."
         NSAppleEventsUsageDescription: "Pulsewave reads the current track from Music, Spotify and your browser to show what is playing."

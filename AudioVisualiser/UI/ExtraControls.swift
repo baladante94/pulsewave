@@ -57,6 +57,40 @@ struct BorderExtraControls: View {
 
         Toggle("Fade out when the music stops", isOn: $settings.borderFadesWhenQuiet)
             .toggleStyle(.switch)
+
+        Toggle("Show over full-screen apps", isOn: $settings.borderShowsOverFullScreen)
+            .toggleStyle(.switch)
+            .help("Turn off to hide the border while a film, game or other app fills the screen")
+    }
+}
+
+struct VisualDelayControl: View {
+    @ObservedObject private var output = OutputDelay.shared
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Slider(value: $output.seconds, in: 0...OutputDelay.longest) {
+                Text("Delay")
+            }
+            Text("\(Int((output.seconds * 1000).rounded())) ms")
+                .font(.caption)
+                .monospacedDigit()
+        }
+        .fillWidth()
+        HStack {
+            Text(output.isAutomatic ? "\(output.deviceName), automatic" : output.deviceName)
+                .font(.caption.weight(.medium))
+                .lineLimit(1)
+            Spacer()
+            if !output.isAutomatic {
+                Button("Automatic") { output.useAutomatic() }
+                    .controlSize(.small)
+            }
+        }
+        Text("Slide right if the visuals move before you hear the beat, as on Bluetooth headphones. Each output keeps its own setting.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -77,11 +111,10 @@ struct MacControls: View {
             }
             .pickerStyle(.menu)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
 
-        Toggle("Step aside for full-screen apps", isOn: $settings.stepsAsideForFullScreen)
-            .toggleStyle(.switch)
-            .help("Hides the border and disc while a film or game fills the screen")
+            Toggle("Hide disc in full-screen apps", isOn: $settings.discStepsAsideForFullScreen)
+                .toggleStyle(.switch)
+        }
 
         Toggle("Shortcuts from any app", isOn: $settings.usesGlobalShortcuts)
             .toggleStyle(.switch)

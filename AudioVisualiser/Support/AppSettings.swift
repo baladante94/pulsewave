@@ -98,8 +98,11 @@ final class AppSettings: ObservableObject {
     @Published var borderFadesWhenQuiet = flag("screenBorderFadesWhenQuiet", default: true) {
         didSet { save(borderFadesWhenQuiet, "screenBorderFadesWhenQuiet") }
     }
-    @Published var stepsAsideForFullScreen = flag("stepAsideForFullScreen", default: true) {
-        didSet { save(stepsAsideForFullScreen, "stepAsideForFullScreen") }
+    @Published var borderShowsOverFullScreen = flag("screenBorderOverFullScreen", default: true) {
+        didSet { save(borderShowsOverFullScreen, "screenBorderOverFullScreen") }
+    }
+    @Published var discStepsAsideForFullScreen = flag("stepAsideForFullScreen", default: true) {
+        didSet { save(discStepsAsideForFullScreen, "stepAsideForFullScreen") }
     }
     @Published var isDiscEnabled = UserDefaults.standard.bool(forKey: "miniDiscEnabled") {
         didSet { save(isDiscEnabled, "miniDiscEnabled") }

@@ -46,7 +46,7 @@ final class ScreenBorderController {
 
     private func stepAsideIfCovered() {
         guard !panels.isEmpty else { return }
-        let covered = AppSettings.shared.stepsAsideForFullScreen ? FullScreenApps.coveredScreens() : []
+        let covered = AppSettings.shared.borderShowsOverFullScreen ? [] : FullScreenApps.coveredScreens()
         for item in panels {
             let hide = covered.contains(item.screen)
             if hide == item.panel.isVisible {

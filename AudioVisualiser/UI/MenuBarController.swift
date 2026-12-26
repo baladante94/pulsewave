@@ -41,6 +41,7 @@ final class MenuBarController: NSObject, ObservableObject {
     @Published var size: MenuBarVisualizerSize {
         didSet {
             UserDefaults.standard.set(size.rawValue, forKey: "menuBarVisualizerSize")
+            guard isEnabled else { return }
             statusItem?.length = size.statusItemLength
             updateStatusIcon()
         }
@@ -49,8 +50,13 @@ final class MenuBarController: NSObject, ObservableObject {
     @Published var colorTheme: ColorTheme {
         didSet {
             UserDefaults.standard.set(colorTheme.rawValue, forKey: "menuBarColorTheme")
-            updateStatusIcon()
+            if isEnabled { updateStatusIcon() }
         }
+    }
+
+    /// With the window closed there is no Dock icon either, so something has to show the app is still running.
+    var isMainWindowOpen = true {
+        didSet { if isMainWindowOpen != oldValue { updateStatusItemVisibility() } }
     }
 
     private let viewModel: VisualizerViewModel
@@ -101,24 +107,32 @@ final class MenuBarController: NSObject, ObservableObject {
     }
 
     private func updateStatusItemVisibility() {
-        if isEnabled {
-            guard statusItem == nil else { return }
-            let item = NSStatusBar.system.statusItem(withLength: size.statusItemLength)
-            item.button?.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "Pulsewave")
-            item.button?.imagePosition = .imageOnly
-            item.button?.target = self
-            item.button?.action = #selector(statusItemClicked)
-            item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        stopIconTimer()
+        if isEnabled || !isMainWindowOpen {
+            let item = statusItem ?? makeStatusItem()
             statusItem = item
-            startIconTimer()
+            item.length = isEnabled ? size.statusItemLength : NSStatusItem.squareLength
+            item.button?.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "Pulsewave")
+            if isEnabled { startIconTimer() }
         } else {
-            stopIconTimer()
             if let statusItem {
                 NSStatusBar.system.removeStatusItem(statusItem)
             }
             statusItem = nil
             popover?.performClose(nil)
         }
+    }
+
+    private func makeStatusItem() -> NSStatusItem {
+        // macOS tucks new icons away once the menu bar is full, and a hidden one can't bring the window back.
+        if !isEnabled { UserDefaults.standard.register(defaults: ["NSStatusItem Preferred Position Item-0": 420]) }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.imagePosition = .imageOnly
+        item.button?.target = self
+        item.button?.action = #selector(statusItemClicked)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        item.button?.toolTip = "Pulsewave"
+        return item
     }
 
     private func startIconTimer() {

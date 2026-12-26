@@ -52,6 +52,11 @@ struct MusicTab: View {
                 .foregroundStyle(.red)
         }
 
+        if audioSourceManager.currentKind == .systemAudio {
+            SectionTitle("Visual sync")
+            VisualDelayControl()
+        }
+
         SectionTitle("Lyric sync")
         HStack(spacing: 8) {
             Slider(value: viewModel.binding(\.lyricsOffset), in: -3...3, step: 0.1) {
@@ -160,13 +165,64 @@ struct MacTab: View {
             }
             .pickerStyle(.menu)
             .fillWidth()
+        } else {
+            Text("A small icon still appears while this window is closed, so you can open Pulsewave again.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
 
         SectionTitle("On your Mac")
         MacControls(viewModel: viewModel)
+    }
+}
+
+struct AboutTab: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 52, height: 52)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Pulsewave")
+                    .font(.title3.weight(.semibold))
+                Text("Version \(Updater.shared.version)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
 
         SectionTitle("Updates")
         UpdateControls()
+
+        SectionTitle("Made by Dante")
+        note("Pulsewave is one of the free apps I make for the Mac and for ERPNext. See the others on my site.")
+        link("madebydante.app", "globe", "https://madebydante.app")
+        link("Source code on GitHub", "chevron.left.forwardslash.chevron.right", "https://github.com/baladante94/pulsewave")
+        link("support@madebydante.app", "envelope", "mailto:support@madebydante.app?subject=Pulsewave%20\(Updater.shared.version)")
+
+        SectionTitle("Support")
+        note("If you enjoy Pulsewave, you can chip in to keep it updated. It's optional and doesn't unlock anything.")
+        link("Support on Ko-fi", "cup.and.saucer", "https://ko-fi.com/madebydante")
+        link("Pay by UPI (India)", "qrcode", "https://madebydante.app/#support")
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func link(_ title: String, _ symbol: String, _ address: String) -> some View {
+        Link(destination: URL(string: address)!) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).frame(width: 22)
+                Text(title)
+            }
+        }
+        .pointerStyle(.link)
     }
 }
 
@@ -179,12 +235,6 @@ struct UpdateControls: View {
         Toggle("Install updates automatically", isOn: $updater.installsAutomatically)
             .toggleStyle(.switch)
             .disabled(!updater.checksAutomatically)
-        HStack {
-            Button("Check Now") { updater.check() }
-            Spacer()
-            Text("Version \(updater.version)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
+        Button("Check Now") { updater.check() }
     }
 }

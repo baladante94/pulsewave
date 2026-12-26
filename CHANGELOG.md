@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.1 - 2026-12-26
+- The screen border now stays visible over full-screen apps. To hide it there, turn off Show over full-screen apps in the Displays tab
+- New Visual sync slider in the Music tab: hold the visuals back to match Bluetooth headphones, remembered for each output
+- Bluetooth headphones start with the delay they report to your Mac
+- A small menu bar icon appears when the window is closed and the menu bar visualizer is off, to open or quit Pulsewave
+- New About tab with updates, links to madebydante.app and ways to support Pulsewave
+- Hiding for full-screen apps now works on macOS 27, for the border and the mini disc
+
 ## 1.7.0 - 2026-12-24
 - New look, Shifting Palace: an endless fall through a castle that never stops rearranging, swinging left and right with the beat, with ravens and a lantern runner
 - Every so often the runner stops in mid-air, the camera moves in, and the whole palace turns to open a new way down
