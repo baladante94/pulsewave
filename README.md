@@ -4,6 +4,12 @@ A real-time audio visualizer for macOS. It listens to your system audio (or micr
 
 > **Flashing lights warning:** the visuals, Multiverse Jump and Shifting Palace especially, flash, shake and pulse intensely with the music. Do not use them if you or anyone watching has photosensitive epilepsy or is sensitive to flashing images.
 
+![Pulsewave showing the Kolam look, with a gold border around the edge of the screen](docs/screenshots/kolam.png)
+
+| Sound Mountains | The border while you work |
+|---|---|
+| ![The Sound Mountains look with a purple and blue border](docs/screenshots/sound-mountains.png) | ![A thin rainbow border around a notes window](docs/screenshots/while-you-work.png) |
+
 ## Features
 - Fifteen looks, including Peak Bars, Multiverse Jump, the Trippy Tunnel kaleidoscope, Kolam, Vinyl Deck, Sound Mountains and Lantern Night
 - Shifting Palace: an endless fall through an ever-changing castle that swings on the beat, in ten color choices
