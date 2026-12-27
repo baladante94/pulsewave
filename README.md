@@ -58,7 +58,7 @@ Lyrics mode works with Music and Spotify and uses [lrclib.net](https://lrclib.ne
 ## Install
 1. Download `Pulsewave-1.7.2.dmg` from the [latest release](../../releases/latest)
 2. Drag Pulsewave to Applications
-3. The app is not notarized, so the first time, right-click Pulsewave and choose Open, then Open again. If macOS still blocks it, run:
+3. The app is not notarized, so macOS blocks it the first time. Open it once, then go to System Settings > Privacy & Security, scroll down and click Open Anyway. If that does not work, run:
    ```
    xattr -dr com.apple.quarantine /Applications/Pulsewave.app
    ```
