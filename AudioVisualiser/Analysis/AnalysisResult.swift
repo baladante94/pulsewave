@@ -14,6 +14,8 @@ struct AnalysisResult {
     var snarePulse: Float = 0
     var melody: Float = 0
     var beatClock: BeatClock?
+    /// Set once the music has stopped for a while, for looks that move on their own.
+    var isResting = false
 
     static let empty = AnalysisResult(
         spectrumBands: Array(repeating: 0, count: 28),

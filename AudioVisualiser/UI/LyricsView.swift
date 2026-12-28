@@ -13,7 +13,8 @@ struct LyricsView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { _ in
+            // Lyrics carry on through a silent stretch of a song.
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: viewModel.isAsleep && !nowPlaying.isPlaying)) { _ in
                 // Flattened here, or the glow is left to the window server and holds up frames on every display.
                 stage(size: geometry.size).drawingGroup(opaque: true)
             }

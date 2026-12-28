@@ -71,12 +71,25 @@ final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+/// Keeps the disc where it stopped, while its ring goes on settling.
+private final class DiscSpin {
+    private var angle = 0.0
+    private var last: TimeInterval?
+
+    func advance(to now: TimeInterval, isTurning: Bool) -> Double {
+        if isTurning, let last { angle = (angle + min(0.1, max(0, now - last)) * 72).truncatingRemainder(dividingBy: 360) }
+        last = now
+        return angle
+    }
+}
+
 struct MiniDiscView: View {
     @ObservedObject var viewModel: VisualizerViewModel
     @ObservedObject var nowPlaying: NowPlayingManager
     let isLeft: Bool
     let onFullScreen: () -> Void
     @State private var isHovering = false
+    @State private var spin = DiscSpin()
 
     var body: some View {
         HStack(spacing: 8) {
@@ -91,9 +104,9 @@ struct MiniDiscView: View {
 
     private var disc: some View {
         Button(action: nowPlaying.togglePlayPause) {
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !nowPlaying.isPlaying)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: viewModel.isAsleep)) { timeline in
                 let beat = CGFloat(viewModel.smoothedResult.beatPulse)
-                let turn = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5) * 72
+                let turn = spin.advance(to: timeline.date.timeIntervalSinceReferenceDate, isTurning: nowPlaying.isPlaying)
                 ZStack {
                     Circle().fill(Color(white: 0.06))
                     Circle().stroke(.white.opacity(0.12), lineWidth: 1).padding(5)

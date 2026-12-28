@@ -9,7 +9,7 @@ final class MultiverseRenderer: VisualizerRenderer {
     private let worldCount: Int32 = 5
     private let jumpDuration: Float = 0.75
 
-    private var lastTime: CFTimeInterval?
+    private var clock = RestingClock()
     private var time: Float = 0
     private var travel: Float = 0
     private var surge: Float = 0
@@ -29,8 +29,7 @@ final class MultiverseRenderer: VisualizerRenderer {
     func draw(context: inout GraphicsContext, size: CGSize, state: AnalysisResult, theme: ColorTheme) {}
 
     func uniforms(size: CGSize, state: AnalysisResult, theme: ColorTheme, now: CFTimeInterval) -> [Float] {
-        let dt = Float(min(0.1, max(0, now - (lastTime ?? now))))
-        lastTime = now
+        let dt = Float(clock.step(to: now, isResting: state.isResting))
 
         let isNewBeat = state.beatPulse > lastPulse + 0.15
         lastPulse = state.beatPulse

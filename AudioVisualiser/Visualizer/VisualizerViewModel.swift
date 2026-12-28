@@ -4,7 +4,11 @@ import Foundation
 
 @MainActor
 final class VisualizerViewModel: ObservableObject {
-    @Published private(set) var smoothedResult: AnalysisResult = .empty
+    /// Not published: every view reads it as it draws, and publishing would rebuild the whole window with each sound.
+    let results = CurrentValueSubject<AnalysisResult, Never>(.empty)
+    var smoothedResult: AnalysisResult { results.value }
+    /// True once it has been quiet long enough for everything to stop drawing.
+    @Published private(set) var isAsleep = false
     @Published var activeRenderer: VisualizerRenderer {
         didSet { UserDefaults.standard.set(activeRenderer.id, forKey: "activeVisualizer") }
     }
@@ -84,6 +88,10 @@ final class VisualizerViewModel: ObservableObject {
     private var displayedBands: [Float] = []
     private var bufferSubscription: AnyCancellable?
     private var wasSilent = false
+    private var isResting = false
+    private var lastSound = ProcessInfo.processInfo.systemUptime
+    private var restTimer: Timer?
+    private var wakeUps: Set<AnyCancellable> = []
     private var previousRaw: [Float] = []
     private var beatPulse: Float = 0
     private var phase: Double = 0
@@ -103,6 +111,43 @@ final class VisualizerViewModel: ObservableObject {
         bufferSubscription = audioSourceManager.bufferPublisher.sink { [weak self] buffer, time in
             self?.analyzer.process(buffer: buffer, time: time)
         }
+
+        restTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restIfQuiet() }
+        }
+        // A new look or setting should be seen moving, even with nothing playing.
+        let changes: [AnyPublisher<Void, Never>] = [
+            $activeRenderer.map { _ in () }.eraseToAnyPublisher(),
+            $colorTheme.map { _ in () }.eraseToAnyPublisher(),
+            $borderStyle.map { _ in () }.eraseToAnyPublisher(),
+            $borderColors.map { _ in () }.eraseToAnyPublisher(),
+            $isBorderEnabled.map { _ in () }.eraseToAnyPublisher(),
+            $isLyricsEnabled.map { _ in () }.eraseToAnyPublisher(),
+            $isMainWindowFullScreen.map { _ in () }.eraseToAnyPublisher(),
+            AppSettings.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher()
+        ]
+        Publishers.MergeMany(changes)
+            .sink { [weak self] in self?.wake() }
+            .store(in: &wakeUps)
+    }
+
+    private func wake() {
+        lastSound = ProcessInfo.processInfo.systemUptime
+        if isResting {
+            isResting = false
+            results.value.isResting = false
+        }
+        if isAsleep { isAsleep = false }
+    }
+
+    /// The looks glide to a stop first, then drawing stops altogether.
+    private func restIfQuiet() {
+        let quietFor = ProcessInfo.processInfo.systemUptime - lastSound
+        if quietFor > 4, !isResting {
+            isResting = true
+            results.value.isResting = true
+        }
+        if quietFor > 8, !isAsleep { isAsleep = true }
     }
 
     func selectRenderer(id: String) {
@@ -183,8 +228,11 @@ final class VisualizerViewModel: ObservableObject {
         sinceLatency = (sinceLatency + 1) % 200
         smoothed.beatClock?.anchor += output.beatShift
 
-        // Skip the publish once audio has fully decayed to silence and stayed there --
-        // otherwise the UI keeps re-rendering ~40x/sec forever even with nothing to show.
+        let isQuiet = !isBeat && beatPulse < 0.03 && snarePulse < 0.03 && (displayedBands.max() ?? 0) < 0.03
+        if !isQuiet { wake() }
+        smoothed.isResting = isResting
+
+        // Nothing changes any more once audio has fully decayed to silence and stayed there.
         let isSilent = !isBeat && beatPulse < 0.01 && snarePulse < 0.01 && melody < 0.01 && displayedBands.allSatisfy { $0 < 0.01 }
         if isSilent && wasSilent {
             return
@@ -201,6 +249,6 @@ final class VisualizerViewModel: ObservableObject {
     }
 
     private func showDueFrames() {
-        for frame in delayed.take(at: ProcessInfo.processInfo.systemUptime) { smoothedResult = frame }
+        for frame in delayed.take(at: ProcessInfo.processInfo.systemUptime) { results.value = frame }
     }
 }

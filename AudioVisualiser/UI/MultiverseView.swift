@@ -1,3 +1,4 @@
+import Combine
 import MetalKit
 import SwiftUI
 
@@ -11,9 +12,9 @@ struct MultiverseView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: context.coordinator.device)
-        view.preferredFramesPerSecond = 60
         view.autoResizeDrawable = false
         view.delegate = context.coordinator
+        context.coordinator.follow(view)
         return view
     }
 
@@ -26,6 +27,7 @@ struct MultiverseView: NSViewRepresentable {
         private let renderer: MultiverseRenderer
         private var queue: MTLCommandQueue?
         private var pipeline: MTLRenderPipelineState?
+        private var subscriptions: Set<AnyCancellable> = []
 
         init(viewModel: VisualizerViewModel, renderer: MultiverseRenderer) {
             self.viewModel = viewModel
@@ -43,6 +45,19 @@ struct MultiverseView: NSViewRepresentable {
             } catch {
                 NSLog("Multiverse shader failed: %@", "\(error)")
             }
+        }
+
+        func follow(_ view: MTKView) {
+            PowerSource.shared.$isOnBattery
+                .sink { [weak view] in view?.preferredFramesPerSecond = $0 ? 30 : 60 }
+                .store(in: &subscriptions)
+            // While asleep the last frame stays up, drawn again only when the window changes size.
+            viewModel.$isAsleep
+                .sink { [weak view] asleep in
+                    view?.enableSetNeedsDisplay = asleep
+                    view?.isPaused = asleep
+                }
+                .store(in: &subscriptions)
         }
 
         nonisolated func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}

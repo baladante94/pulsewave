@@ -16,13 +16,12 @@ final class LanternRenderer: VisualizerRenderer {
 
     private var lanterns: [Lantern] = []
     private var lastPulse: Float = 0
-    private var lastTime: TimeInterval?
+    private var clock = RestingClock()
     private var released = 0
 
     func draw(context: inout GraphicsContext, size: CGSize, state: AnalysisResult, theme: ColorTheme) {
         let now = ProcessInfo.processInfo.systemUptime
-        let dt = min(0.1, now - (lastTime ?? now))
-        lastTime = now
+        let dt = clock.step(to: now, isResting: state.isResting)
         let bands = state.spectrumBands
         guard !bands.isEmpty else { return }
         let water = size.height * 0.78

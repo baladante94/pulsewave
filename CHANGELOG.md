@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.3 - 2026-12-28
+- When the music stops, everything glides to a stop and stops drawing after a few seconds, then wakes when sound returns
+- Uses less power while music plays, because the window is no longer redrawn with every sound
+- On battery, the looks and the screen border draw fewer frames to save power
+
 ## 1.7.2 - 2026-12-26
 - Fixed Microphone: macOS never asked for access, so it could not be used
 - Microphone visuals are smooth, instead of moving in jumps

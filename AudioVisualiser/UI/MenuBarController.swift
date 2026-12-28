@@ -139,9 +139,11 @@ final class MenuBarController: NSObject, ObservableObject {
         iconTimer?.invalidate()
         iconTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 20.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                self?.updateStatusIcon()
+                guard let self, !self.viewModel.isAsleep else { return }
+                self.updateStatusIcon()
             }
         }
+        updateStatusIcon()
     }
 
     private func stopIconTimer() {

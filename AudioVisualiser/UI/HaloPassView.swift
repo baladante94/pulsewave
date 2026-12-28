@@ -29,8 +29,15 @@ final class HaloPassSurface: NSView {
         engine = HaloPassEngine(renderer: renderer, layer: metalLayer)
         super.init(frame: .zero)
         wantsLayer = true
-        viewModel.$smoothedResult.combineLatest(viewModel.$colorTheme)
+        viewModel.results.combineLatest(viewModel.$colorTheme)
             .sink { [engine] state, theme in engine.update(state: state, theme: theme) }
+            .store(in: &subscriptions)
+        viewModel.$isAsleep
+            .sink { [engine] asleep in engine.setAsleep(asleep) }
+            .store(in: &subscriptions)
+        PowerSource.shared.$isOnBattery
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.resize() }
             .store(in: &subscriptions)
     }
 
@@ -66,8 +73,9 @@ final class HaloPassSurface: NSView {
         guard let window, bounds.width > 1, bounds.height > 1 else { return }
         // Capped below Retina resolution: the glow hides the difference and large screens stay smooth.
         let scale = min(window.backingScaleFactor, 1920 / bounds.width)
+        let refreshRate = window.screen?.maximumFramesPerSecond ?? 60
         engine.resize(to: CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded()),
-                      refreshRate: window.screen?.maximumFramesPerSecond ?? 60)
+                      refreshRate: PowerSource.shared.isOnBattery ? refreshRate / 2 : refreshRate)
     }
 }
 
@@ -97,7 +105,8 @@ final class HaloPassEngine: NSObject, @unchecked Sendable {
     private var size = CGSize.zero
     private var refreshRate = 60
     private var link: CADisplayLink?
-
+    private var isVisible = true
+    private var isAsleep = false
 
     private struct Targets {
         let samples, depth, scene, half, nearGlow, eighth, farGlow: MTLTexture
@@ -188,11 +197,23 @@ final class HaloPassEngine: NSObject, @unchecked Sendable {
         lock.withLock {
             self.size = size
             self.refreshRate = refreshRate
+            link?.isPaused = !isVisible
         }
     }
 
     func setVisible(_ visible: Bool) {
-        lock.withLock { link }?.isPaused = !visible
+        lock.withLock {
+            isVisible = visible
+            link?.isPaused = !visible
+        }
+    }
+
+    /// Asleep, each frame pauses the link behind it, so a new size still gets its one frame.
+    func setAsleep(_ asleep: Bool) {
+        lock.withLock {
+            isAsleep = asleep
+            if !asleep { link?.isPaused = !isVisible }
+        }
     }
 
     func start(link: CADisplayLink) {
@@ -217,6 +238,7 @@ final class HaloPassEngine: NSObject, @unchecked Sendable {
 
     @objc func tick(_ link: CADisplayLink) {
         autoreleasepool { render(link) }
+        lock.withLock { if isAsleep { link.isPaused = true } }
     }
 
     private func render(_ link: CADisplayLink) {

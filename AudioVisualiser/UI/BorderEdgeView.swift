@@ -18,11 +18,13 @@ final class BorderMotion {
     private var quietFor: Double = 0
     private var lastBeat: Float = 0
     private var lastSnare: Float = 0
+    private var clock = RestingClock()
     private var lastTime: TimeInterval?
 
     func advance(state: AnalysisResult, palette: [SIMD3<Double>], fadesWhenQuiet: Bool, now: TimeInterval) {
         let dt = min(0.1, max(0, now - (lastTime ?? now)))
         lastTime = now
+        let drift = clock.step(to: now, isResting: state.isResting)
 
         let isQuiet = (state.spectrumBands.max() ?? 0) < 0.03
         quietFor = isQuiet ? quietFor + dt : 0
@@ -39,7 +41,7 @@ final class BorderMotion {
 
         surge *= exp(-dt * 5)
         snap *= exp(-dt * 8)
-        travel += dt * (0.025 + Double(state.bass) * 0.06 + surge * 0.3)
+        travel += drift * (0.025 + Double(state.bass) * 0.06 + surge * 0.3)
 
         // Cross-fade so a track change melts into the new cover's colours.
         let blend = min(1, dt * 2.5)
@@ -53,6 +55,8 @@ struct BorderEdgeView: View {
     static let maxGrowth: CGFloat = 6
 
     @ObservedObject var viewModel: VisualizerViewModel
+    @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var power = PowerSource.shared
     let nowPlaying: NowPlayingManager
     let motion: BorderMotion
     let outline: BorderOutline
@@ -62,9 +66,8 @@ struct BorderEdgeView: View {
     let base: CGFloat
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        TimelineView(.animation(minimumInterval: power.isOnBattery ? 1.0 / 20.0 : 1.0 / 30.0, paused: viewModel.isAsleep)) { timeline in
             Canvas { context, _ in
-                let settings = AppSettings.shared
                 motion.advance(state: viewModel.smoothedResult, palette: palette(), fadesWhenQuiet: settings.borderFadesWhenQuiet, now: timeline.date.timeIntervalSinceReferenceDate)
                 context.opacity = settings.borderBrightness * motion.presence
                 if context.opacity > 0.01 { draw(context: &context) }

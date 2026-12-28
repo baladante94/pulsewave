@@ -96,7 +96,7 @@ final class HaloPassRenderer: VisualizerRenderer {
     private var sinceBurst: Float = 10
     private var waited: Float = 0
 
-    private var lastTime: CFTimeInterval?
+    private var clock = RestingClock()
     private var time: Float = 0
     private var travel = 0.0
     private var speed: Float = 10
@@ -115,8 +115,7 @@ final class HaloPassRenderer: VisualizerRenderer {
     func frame(size: CGSize, state: AnalysisResult, theme: ColorTheme, now: CFTimeInterval) -> HaloPassFrame {
         lock.lock()
         defer { lock.unlock() }
-        let dt = Float(min(0.1, max(0, now - (lastTime ?? now))))
-        lastTime = now
+        let dt = Float(clock.step(to: now, isResting: state.isResting))
         time += dt
         sinceBurst += dt
         waited += dt
