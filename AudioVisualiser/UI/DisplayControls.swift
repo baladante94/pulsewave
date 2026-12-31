@@ -34,14 +34,7 @@ struct DisplaysTab: View {
                 .labelsHidden()
 
                 if settings.role(of: key) == .visualizer {
-                    Picker("Look", selection: lookBinding(key)) {
-                        Text("Same as Look tab").tag("")
-                        Divider()
-                        ForEach(viewModel.availableRenderers, id: \.id) { renderer in
-                            Text(renderer.displayName).tag(renderer.id)
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    MenuPicker(title: "Look", selection: lookBinding(key), options: [("Same as Look tab", ""), nil] + viewModel.availableRenderers.map { ($0.displayName, $0.id) })
                 }
 
                 if viewModel.isBorderEnabled {
@@ -59,12 +52,7 @@ struct DisplaysTab: View {
             .toggleStyle(.switch)
 
         if viewModel.isBorderEnabled {
-            Picker("Border Style", selection: viewModel.binding(\.borderStyle)) {
-                ForEach(BorderStyle.allCases) { style in
-                    Text(style.displayName).tag(style)
-                }
-            }
-            .pickerStyle(.menu)
+            MenuPicker(title: "Border Style", selection: viewModel.binding(\.borderStyle), options: BorderStyle.allCases.map { ($0.displayName, $0) })
             .fillWidth()
 
             HStack(spacing: 8) {
@@ -77,14 +65,7 @@ struct DisplaysTab: View {
             }
             .fillWidth()
 
-            Picker("Border Colors", selection: viewModel.binding(\.borderColors)) {
-                Text("Album Art").tag(VisualizerViewModel.albumColors)
-                Divider()
-                ForEach(ColorTheme.allCases) { theme in
-                    Text(theme.displayName).tag(theme.rawValue)
-                }
-            }
-            .pickerStyle(.menu)
+            MenuPicker(title: "Border Colors", selection: viewModel.binding(\.borderColors), options: [("Album Art", VisualizerViewModel.albumColors), nil] + ColorTheme.allCases.map { ($0.displayName, $0.rawValue) })
             .fillWidth()
 
             BorderExtraControls()

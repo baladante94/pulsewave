@@ -17,12 +17,7 @@ struct LyricStyleControl: View {
     @ObservedObject private var settings = AppSettings.shared
 
     var body: some View {
-        Picker("Lyric style", selection: $settings.lyricStyle) {
-            ForEach(LyricStyle.allCases) { style in
-                Text(style.displayName).tag(style)
-            }
-        }
-        .pickerStyle(.menu)
+        MenuPicker(title: "Lyric style", selection: $settings.lyricStyle, options: LyricStyle.allCases.map { ($0.displayName, $0) })
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -31,12 +26,7 @@ struct MenuBarStyleControl: View {
     @ObservedObject private var settings = AppSettings.shared
 
     var body: some View {
-        Picker("Menu Bar Style", selection: $settings.menuBarStyle) {
-            ForEach(MenuBarStyle.allCases) { style in
-                Text(style.displayName).tag(style)
-            }
-        }
-        .pickerStyle(.menu)
+        MenuPicker(title: "Menu Bar Style", selection: $settings.menuBarStyle, options: MenuBarStyle.allCases.map { ($0.displayName, $0) })
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -104,12 +94,7 @@ struct MacControls: View {
         Toggle("Mini disc in a corner", isOn: $settings.isDiscEnabled)
             .toggleStyle(.switch)
         if settings.isDiscEnabled {
-            Picker("Corner", selection: $settings.discCorner) {
-                ForEach(DiscCorner.allCases) { corner in
-                    Text(corner.displayName).tag(corner)
-                }
-            }
-            .pickerStyle(.menu)
+            MenuPicker(title: "Corner", selection: $settings.discCorner, options: DiscCorner.allCases.map { ($0.displayName, $0) })
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Toggle("Hide disc in full-screen apps", isOn: $settings.discStepsAsideForFullScreen)

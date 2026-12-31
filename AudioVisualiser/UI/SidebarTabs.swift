@@ -94,29 +94,14 @@ struct LookTab: View {
 
     var body: some View {
         SectionTitle("Visualizer", divider: false)
-        Picker("Style", selection: Binding(get: { viewModel.activeRenderer.id }, set: { viewModel.selectRenderer(id: $0) })) {
-            ForEach(viewModel.availableRenderers, id: \.id) { renderer in
-                Text(renderer.displayName).tag(renderer.id)
-            }
-        }
-        .pickerStyle(.menu)
+        MenuPicker(title: "Style", selection: Binding(get: { viewModel.activeRenderer.id }, set: { viewModel.selectRenderer(id: $0) }), options: viewModel.availableRenderers.map { ($0.displayName, $0.id) })
         .fillWidth()
 
-        Picker("Colors", selection: viewModel.binding(\.colorTheme)) {
-            ForEach(ColorTheme.allCases) { theme in
-                Text(theme.displayName).tag(theme)
-            }
-        }
-        .pickerStyle(.menu)
+        MenuPicker(title: "Colors", selection: viewModel.binding(\.colorTheme), options: ColorTheme.allCases.map { ($0.displayName, $0) })
         .fillWidth()
 
         if viewModel.activeRenderer.id == "shiftingpalace" || AppSettings.shared.displayLooks.values.contains("shiftingpalace") {
-            Picker("Palace colors", selection: $palaceColors) {
-                ForEach(PalacePalette.allCases) { palette in
-                    Text(palette.displayName).tag(palette)
-                }
-            }
-            .pickerStyle(.menu)
+            MenuPicker(title: "Palace colors", selection: $palaceColors, options: PalacePalette.allCases.map { ($0.displayName, $0) })
             .fillWidth()
             .help("Ever-Changing brings new colors each time the palace turns")
         }
@@ -164,12 +149,7 @@ struct MacTab: View {
 
             MenuBarStyleControl()
 
-            Picker("Menu Bar Colors", selection: $menuBarController.colorTheme) {
-                ForEach(ColorTheme.allCases) { theme in
-                    Text(theme.displayName).tag(theme)
-                }
-            }
-            .pickerStyle(.menu)
+            MenuPicker(title: "Menu Bar Colors", selection: $menuBarController.colorTheme, options: ColorTheme.allCases.map { ($0.displayName, $0) })
             .fillWidth()
         } else {
             Text("A small icon still appears while this window is closed, so you can open Pulsewave again.")
