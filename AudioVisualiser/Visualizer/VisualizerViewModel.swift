@@ -65,6 +65,7 @@ final class VisualizerViewModel: ObservableObject {
             HaloPassRenderer(),
             HaloPassRenderer(scene: .tunnel),
             HaloPassRenderer(scene: .palace),
+            HeavyLightRenderer(),
             TrippyRenderer(),
             SpectrumBarsRenderer(),
             SpectrumBarsRenderer(showsPeaks: true),

@@ -12,6 +12,8 @@ struct VisualizerView: View {
             MultiverseView(viewModel: viewModel, renderer: multiverse)
         } else if let halo = active as? HaloPassRenderer {
             HaloPassView(viewModel: viewModel, renderer: halo).id(halo.id)
+        } else if let heavy = active as? HeavyLightRenderer {
+            HeavyLightView(viewModel: viewModel, renderer: heavy)
         } else {
             let theme = viewModel.colorTheme
             TimelineView(.animation(minimumInterval: power.isOnBattery ? 1.0 / 20.0 : 1.0 / 30.0, paused: viewModel.isAsleep)) { timeline in

@@ -11,7 +11,7 @@ A real-time audio visualizer for macOS. It listens to your system audio (or micr
 | ![The Sound Mountains look with a purple and blue border](docs/screenshots/sound-mountains.png) | ![A thin rainbow border around a notes window](docs/screenshots/while-you-work.png) |
 
 ## Features
-- Fifteen looks, including Peak Bars, Multiverse Jump, the Trippy Tunnel kaleidoscope, Kolam, Vinyl Deck, Sound Mountains and Lantern Night
+- Sixteen looks, including Heavy Light, Peak Bars, Multiverse Jump, the Trippy Tunnel kaleidoscope, Kolam, Vinyl Deck, Sound Mountains and Lantern Night
 - Shifting Palace: an endless fall through an ever-changing castle that swings on the beat, in ten color choices
 - Seven lyric styles: Burst, Spotlight Focus, Cinema Marquee, Departure Board, Word Orbit, Typewriter and Wave Rider
 - Optional new look and lyric style for every song

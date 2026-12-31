@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 - 2026-12-31
+- New look, Heavy Light: gold dust swirling on dark silk, with glowing pearls that land on the beat
+- When a song builds up or goes quiet, the silk is pulled down into a well. When the beat comes back, the dust bursts out and settles into flowers
+- When the music stops, the dust lifts into a cloud and waits for the next song
+- Heavy Light takes on your color theme
+- Fixed the visualizer and the screen border freezing while a drop-down menu was open
+
 ## 1.7.3 - 2026-12-28
 - When the music stops, everything glides to a stop and stops drawing after a few seconds, then wakes when sound returns
 - Uses less power while music plays, because the window is no longer redrawn with every sound
